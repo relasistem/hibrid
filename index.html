@@ -162,7 +162,7 @@ button.ok{background:var(--ok);border-color:transparent;color:#fff}button.warn{b
 <header class="top noprint">
   <div class="hrow">
     <div><h1>Sistem Hari Bekerja Hibrid</h1><p>Jabatan Sukarelawan Malaysia Negeri Selangor · Ceraian SR.4.1.3: 3 hari di pejabat, 2 hari BDR</p></div>
-    <div class="who"><select id="unitSel" class="hide" aria-label="Pilih unit"></select><span class="chip" id="whoChip"></span><button id="keluar">Log keluar</button></div>
+    <div class="who"><select id="unitSel" class="hide" aria-label="Pilih unit"></select><button id="bell" class="bell" aria-label="Notifikasi" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellN" class="hide">0</span></button><span class="chip" id="whoChip"></span><button id="keluar">Log keluar</button></div>
   </div>
   <nav class="tabs" id="tabs"></nav>
 </header>
@@ -300,6 +300,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 </style>
 <section class="band view" id="v-pegawai">
   <div class="bar"><h2 id="pTitle">Pegawai</h2><button class="pri" id="pBaru">Tambah pegawai</button></div>
+  <p id="pRO" class="note small hide">Paparan sahaja. Senarai pegawai daerah diurus oleh pembantu tadbir daerah berkenaan.</p>
   <div id="pForm" class="card hide" style="margin-bottom:16px"></div>
   <div class="plist" id="pList"></div>
 </section>
@@ -352,6 +353,27 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 @keyframes shrink{to{transform:scaleX(0)}}
 </style>
 <div id="pop" role="alertdialog" aria-live="assertive"></div>
+<style>
+.who .bell{position:relative;width:42px;min-height:38px;height:38px;padding:0;display:grid;place-items:center;border-radius:12px}
+.bell svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bell.goyang svg{animation:goyang 1s ease-in-out 2;transform-origin:50% 10%}
+@keyframes goyang{0%,100%{transform:rotate(0)}15%{transform:rotate(16deg)}30%{transform:rotate(-14deg)}45%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}75%{transform:rotate(3deg)}}
+#bellN{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/20px Inter,sans-serif;box-shadow:0 0 0 2px #050a1f,0 0 12px #ff3d7f99}
+#notif{position:fixed;top:72px;right:max(4vw,16px);z-index:45;width:min(400px,calc(100vw - 32px));max-height:min(70vh,560px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px #0007;overflow:hidden;animation:up .25s both}
+#notif header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+#notif header h3{font-size:17px}
+#notif header button{min-height:32px;padding:4px 10px;font-size:12.5px;border:0;background:var(--panel);color:var(--blue)}
+#notif .nl{overflow-y:auto;padding:6px}
+.ni{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;min-height:0;font-weight:400}
+.ni:hover{background:var(--panel);transform:none!important;box-shadow:none!important}
+.ni i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff}
+.ni.bad i{background:var(--red)}.ni.tugas i{background:var(--blue)}.ni.ok i{background:var(--ok)}.ni.ingat i{background:var(--amb)}
+.ni b{display:block;font-size:14px;line-height:1.3}.ni small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.ni.baru{background:light-dark(#eef4ff,#14204a)}
+.ni.baru b::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:6px;vertical-align:2px}
+.nkosong{padding:30px 16px;text-align:center;color:var(--mute);font-size:14px}
+</style>
+<div id="notif" class="hide" role="dialog" aria-label="Notifikasi"></div>
 <div id="toast" role="status"></div>
 
 <style>
@@ -482,11 +504,11 @@ const Remote={
  async saveCuti(c){ok(await sb.from('cuti').upsert(c))},
  async delCuti(t){ok(await sb.from('cuti').delete().eq('tarikh',t))},
  async jadual(k,b){return ok(await sb.from('jadual').select('*').eq('kod_unit',k).eq('bulan',b).maybeSingle())},
- async jadualBulan(b){return ok(await sb.from('jadual').select('kod_unit,bulan,status,komen,dihantar_pada,disahkan_pada').eq('bulan',b))},
- async saveJadual(r){return ok(await sb.from('jadual').upsert({...r,dikemaskini:new Date().toISOString()}).select().single())},
+ async jadualBulan(b){return ok(await sb.from('jadual').select('kod_unit,bulan,status,komen,dihantar_pada,disahkan_pada,dikemaskini').eq('bulan',b))},
+ async saveJadual(r){if(semakSahaja(r.kod_unit))return ok(await sb.from('jadual').update({status:r.status,komen:r.komen||'',disahkan_pada:r.disahkan_pada||null,dikemaskini:new Date().toISOString()}).eq('kod_unit',r.kod_unit).eq('bulan',r.bulan).select().single());return ok(await sb.from('jadual').upsert({...r,dikemaskini:new Date().toISOString()}).select().single())},
  async laporan(k,b){return ok(await sb.from('laporan').select('*').eq('kod_unit',k).eq('bulan',b))},
- async laporanBulan(b){return ok(await sb.from('laporan').select('kod_unit,minggu,status,dihantar_pada').eq('bulan',b))},
- async saveLaporan(r){return ok(await sb.from('laporan').upsert({...r,dikemaskini:new Date().toISOString()}).select().single())},
+ async laporanBulan(b){return ok(await sb.from('laporan').select('kod_unit,minggu,status,dihantar_pada,komen,dikemaskini').eq('bulan',b))},
+ async saveLaporan(r){if(semakSahaja(r.kod_unit))return ok(await sb.from('laporan').update({status:r.status,komen:r.komen||'',dikemaskini:new Date().toISOString()}).eq('kod_unit',r.kod_unit).eq('minggu',r.minggu).select().single());return ok(await sb.from('laporan').upsert({...r,dikemaskini:new Date().toISOString()}).select().single())},
  async upload(k,m,f){const ext=(f.name.split('.').pop()||'pdf').toLowerCase();const path=`${k}/${m}.${ext}`;ok(await sb.storage.from('lampiran').upload(path,f,{upsert:true,contentType:f.type}));return path},
  async fileUrl(p){return ok(await sb.storage.from('lampiran').createSignedUrl(p,600)).signedUrl},
  async akaun(){return ok(await sb.rpc('senarai_akaun'))},
@@ -501,6 +523,7 @@ let ME=null,UNITS=[],CUTI=[],CM={};
 const today=new Date();
 const UI={unit:null,bulanJ:today.getDate()>=15?geserB(ymd(today).slice(0,7),1):ymd(today).slice(0,7),bulanL:ymd(addD(weekStart(today),-7)).slice(0,7),bulanP:ymd(today).slice(0,7)};
 const isNeg=()=>ME&&ME.peranan==='negeri';
+const milik=k=>ME&&k===ME.kod_unit;const semakSahaja=k=>isNeg()&&!milik(k);
 const unitNama=k=>(UNITS.find(u=>u.kod===k)||{}).nama||k;
 const unitPendek=k=>unitNama(k).replace('PEJABAT RELA ','').replace('DAERAH ','');
 async function muatCuti(){CUTI=await API.cuti();CM=Object.fromEntries(CUTI.map(c=>[String(c.tarikh).slice(0,10),c.nama]))}
@@ -574,14 +597,14 @@ async function masuk(){
  $('whoChip').textContent=isNeg()?'Admin Negeri':unitPendek(ME.kod_unit)+' · Pembantu Tadbir';
  const tabs=[['hariini','Hari Ini']].concat(isNeg()?[['pemantauan','Pemantauan']]:[]).concat([['jadual','Jadual HBH'],['laporan','Laporan Mingguan'],['pegawai','Pegawai'],['tetapan','Tetapan']]);
  $('tabs').innerHTML=tabs.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
- splashOff(route)}
+ splashOff(route);mulaNotif()}
 const sessionGet=k=>{try{return sessionStorage.getItem('hbh2_'+k)}catch(e){return null}};
 const sessionSet=(k,v)=>{try{sessionStorage.setItem('hbh2_'+k,v)}catch(e){}};
 $('unitSel').onchange=e=>{UI.unit=e.target.value;sessionSet('unit',UI.unit);route()};
-$('keluar').onclick=async()=>{await API.logout();ME=null;UI.unit=null;location.hash='';showLogin()};
+$('keluar').onclick=async()=>{clearInterval(nT);$('notif').classList.add('hide');await API.logout();ME=null;UI.unit=null;location.hash='';showLogin()};
 
 /* ---------- navigasi ---------- */
-function route(){if(!ME)return;const ok_=[...$('tabs').querySelectorAll('a')].map(a=>a.hash.slice(1));let v=location.hash.slice(1);if(!ok_.includes(v))v=ok_[0];
+function route(){if(!ME)return;if(Date.now()-nLast>15000)kiraNotif().catch(()=>{});const ok_=[...$('tabs').querySelectorAll('a')].map(a=>a.hash.slice(1));let v=location.hash.slice(1);if(!ok_.includes(v))v=ok_[0];
  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$('tabs').querySelectorAll('a').forEach(a=>a.classList.toggle('on',a.hash==='#'+v));
  const f={hariini:rHariIni,pemantauan:rPantau,jadual:rJadual,laporan:rLaporan,pegawai:rPegawai,tetapan:rTetapan}[v];
  Promise.resolve(f()).catch(x=>toast('Ralat: '+(x.message||x),1))}
@@ -644,20 +667,21 @@ let J=null,jSaveT=null;
 async function rJadual(){$('jGrid').innerHTML='<tbody><tr><td class="loading">Memuatkan…</td></tr></tbody>';
  const kod=UI.unit,b=UI.bulanJ;const[peg,row]=await Promise.all([API.pegawai(kod),API.jadual(kod,b)]);
  J={kod,b,peg,row:row||null};drawJ()}
-const jEdit=()=>{if(!J.row)return false;const s=J.row.status;return isNeg()?s!=='disahkan':(s==='draf'||s==='dikembalikan')};
+const jEdit=()=>{if(!J.row||semakSahaja(J.kod))return false;const s=J.row.status;return isNeg()?s!=='disahkan':(s==='draf'||s==='dikembalikan')};
 function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?row.bdr:{};const s=row?row.status:null;
  $('jTitle').textContent=`Jadual HBH · ${bln(b)}`;$('jBulan').value=b;
  const akhir=tarikhAkhir(b);const lewatSkrg=today>akhir&&(!s||s==='draf'||s==='dikembalikan')&&pd(b+'-01')>addD(today,-31);
  // tindakan
  let a=`<span class="st ${s||''}">${s?STJ[s]:'Belum dijana'}</span><span class="small muted">${esc(unitNama(kod))}</span><span style="flex:1"></span>`;
  const bolehDaerah=!s||s==='draf'||s==='dikembalikan';
- if((!isNeg()&&bolehDaerah)||(isNeg()&&s!=='disahkan')){a+=`<button id="jJana">${row?'Jana semula':'Jana jadual automatik'}</button>`}
- if(!isNeg()&&row&&bolehDaerah)a+=`<label class="file">${row.fail_path?'Tukar imbasan':'Muat naik jadual bertandatangan'}<input type="file" id="jFail" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"></label>`;
+ if(!semakSahaja(kod)&&((!isNeg()&&bolehDaerah)||(isNeg()&&s!=='disahkan'))){a+=`<button id="jJana">${row?'Jana semula':'Jana jadual automatik'}</button>`}
+ if(milik(kod)&&row&&(bolehDaerah||(isNeg()&&s!=='disahkan')))a+=`<label class="file">${row.fail_path?'Tukar imbasan':'Muat naik jadual bertandatangan'}<input type="file" id="jFail" accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"></label>`;
  if(row&&row.fail_path)a+=`<button id="jLihat">Lihat imbasan</button>`;
  if(!isNeg()&&row&&bolehDaerah)a+=`<button class="pri" id="jHantar" ${row.fail_path?'':'disabled title="Muat naik imbasan dahulu"'}>Hantar ke Negeri</button>`;
  if(isNeg()&&row&&s==='dihantar')a+=`<input id="jKomen" placeholder="Komen (wajib jika kembalikan)" style="width:260px"><button class="warn" id="jBalik">Kembalikan</button><button class="ok" id="jSah">Sahkan</button>`;
  if(isNeg()&&row&&s==='disahkan')a+=`<input id="jKomen" placeholder="Sebab buka semula" style="width:240px"><button class="warn" id="jBalik">Buka semula</button>`;
- if(isNeg()&&row&&(s==='draf'||s==='dikembalikan'))a+=`<button class="ok" id="jSah">Sahkan terus</button>`;
+ if(isNeg()&&milik(kod)&&row&&(s==='draf'||s==='dikembalikan'))a+=`<button class="ok" id="jSah">Sahkan</button>`;
+ if(semakSahaja(kod))a+=`<span class="st">Paparan sahaja</span>`;
  a+=`<button id="jCetak" ${row?'':'disabled'}>Cetak</button>`;
  $('jActs').innerHTML=a;
  // nota
@@ -701,7 +725,7 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;await simpanJ();pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
  $('jCetak').onclick=()=>{document.body.classList.add('pj');tryPrint();setTimeout(()=>document.body.classList.remove('pj'),800)};
 }
-async function simpanJ(){clearTimeout(jSaveT);try{J.row=await API.saveJadual(J.row);drawJ()}catch(x){toast('Gagal simpan: '+x.message,1)}}
+async function simpanJ(){clearTimeout(jSaveT);try{J.row=await API.saveJadual(J.row);drawJ();kiraNotif().catch(()=>{})}catch(x){toast('Gagal simpan: '+x.message,1)}}
 $('jGrid').onclick=e=>{const c=e.target.closest('button.c');if(!c||!jEdit())return;const{p,t}=c.dataset;const arr=J.row.bdr[p]=J.row.bdr[p]||[];const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);drawJ();clearTimeout(jSaveT);jSaveT=setTimeout(simpanJ,700)};
 $('jPrev').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,-1);rJadual()};$('jNext').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,1);rJadual()};
 $('jBulan').onchange=e=>{if(e.target.value){UI.bulanJ=e.target.value;rJadual()}};
@@ -715,7 +739,7 @@ async function rLaporan(){$('lBody').innerHTML='<div class="loading">Memuatkan�
 function asalBaris(g){const N=LP.peg.length;const bd=LP.j&&LP.j.status==='disahkan'?LP.j.bdr:(LP.j?LP.j.bdr:{});
  return g.d.map(d=>{const t=ymd(d);if(CM[t])return{t,jenis:'cuti',nama:CM[t],isi:N,hadir:0};const nb=LP.peg.filter(p=>(bd[p.id]||[]).includes(t)).length;return{t,jenis:'biasa',nama:'',isi:N,hadir:N-nb}})}
 function barisMinggu(g){const r=LP.laps[g.m];const a=asalBaris(g);if(!r)return a;return a.map(x=>r.baris.find(y=>y.t===x.t)||x)}
-const lEdit=s=>isNeg()?false:(s==='belum'||s==='draf'||s==='dikembalikan');
+const lEdit=s=>semakSahaja(LP.kod)?false:(s==='belum'||s==='draf'||s==='dikembalikan');
 const pct=x=>x.jenis==='cuti'?'–':x.jenis==='kursus'?'0%':(x.isi?Math.round(x.hadir/x.isi*100)+'%':'0%');
 function drawL(){const U=UNITS.find(u=>u.kod===LP.kod)||{};
  const notes=[];if(!LP.j)notes.push(`<p class="note bad">Jadual ${bln(LP.b)} belum dijana untuk unit ini. Nilai kehadiran diandaikan semua pegawai di pejabat.</p>`);
@@ -740,7 +764,7 @@ function drawL(){const U=UNITS.find(u=>u.kod===LP.kod)||{};
   ${isNeg()&&s==='diterima'?`<button class="warn" data-a="buka">Buka semula</button>`:''}
   </div></article>`}).join('')}
 function rekod(wi){const g=LP.g[wi];return LP.laps[g.m]||{kod_unit:LP.kod,minggu:g.m,bulan:LP.b,baris:barisMinggu(g),status:'draf',fail_path:null,komen:'',dihantar_pada:null}}
-async function simpanL(wi,r,lukis=true){try{const x=await API.saveLaporan(r);LP.laps[LP.g[wi].m]=x;if(lukis)drawL();return true}catch(e){toast('Gagal simpan: '+e.message,1);return false}}
+async function simpanL(wi,r,lukis=true){try{const x=await API.saveLaporan(r);LP.laps[LP.g[wi].m]=x;if(lukis)drawL();if(lukis)kiraNotif().catch(()=>{});return true}catch(e){toast('Gagal simpan: '+e.message,1);return false}}
 $('lBody').addEventListener('change',async e=>{const el=e.target;const card=el.closest('[data-w]');if(!card)return;const wi=+card.dataset.w;
  if(el.dataset.a==='fail'){const f=el.files[0];if(!f)return;if(!/pdf|jpe?g/i.test(f.type+f.name)){toast('Hanya PDF atau JPG/JPEG.',1);return}
   try{toast('Memuat naik…');const r=rekod(wi);r.fail_path=await API.upload(LP.kod,r.minggu,f);r.baris=barisMinggu(LP.g[wi]);await simpanL(wi,r);pop('up','Imbasan dimuat naik','Klik “Hantar ke Negeri” untuk menghantar.')}catch(x){toast('Gagal muat naik: '+x.message,1)}return}
@@ -783,7 +807,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains(
 /* ========== PEGAWAI ========== */
 let PEG=[],PED=null;
 async function rPegawai(){$('pTitle').textContent='Pegawai · '+unitPendek(UI.unit);PEG=await API.pegawai(UI.unit);PED=null;drawP()}
-function drawP(){$('pList').innerHTML=PEG.length?PEG.map(p=>`<div class="prow"><div><b>${esc(p.nama)}</b><small>${esc(p.jawatan)}</small></div><div><span class="st ${p.status==='layak'?'disahkan':''}">${p.status==='layak'?'Layak HBH':'Dikecualikan'}</span></div><div class="small muted">Kumpulan BDR: ${p.status!=='layak'?'–':p.kumpulan?p.kumpulan:kumpOf(p,PEG.filter(q=>q.status==='layak'))+' (auto)'}</div><div style="display:flex;gap:6px"><button data-e="${p.id}">Kemas kini</button><button class="warn" data-d="${p.id}">Padam</button></div></div>`).join(''):'<p class="muted">Belum ada pegawai. Klik “Tambah pegawai”.</p>';
+function drawP(){const ro=semakSahaja(UI.unit);$('pBaru').classList.toggle('hide',ro);$('pRO').classList.toggle('hide',!ro);$('pList').innerHTML=PEG.length?PEG.map(p=>`<div class="prow"><div><b>${esc(p.nama)}</b><small>${esc(p.jawatan)}</small></div><div><span class="st ${p.status==='layak'?'disahkan':''}">${p.status==='layak'?'Layak HBH':'Dikecualikan'}</span></div><div class="small muted">Kumpulan BDR: ${p.status!=='layak'?'–':p.kumpulan?p.kumpulan:kumpOf(p,PEG.filter(q=>q.status==='layak'))+' (auto)'}</div>${ro?'<div></div>':`<div style="display:flex;gap:6px"><button data-e="${p.id}">Kemas kini</button><button class="warn" data-d="${p.id}">Padam</button></div>`}</div>`).join(''):'<p class="muted">Belum ada pegawai. Klik “Tambah pegawai”.</p>';
  const f=$('pForm');if(!PED){f.classList.add('hide');return}f.classList.remove('hide');const p=PED;
  f.innerHTML=`<h3 style="font-size:20px;margin-bottom:12px">${p.id?'Kemas kini pegawai':'Pegawai baharu'}</h3><div class="form">
  <label>Nama<input id="fNama" value="${esc(p.nama)}"></label><label>Jawatan / Gred<input id="fJaw" value="${esc(p.jawatan)}" placeholder="cth. Pembantu Tadbir N19 (MySTEP)"></label>
@@ -853,11 +877,47 @@ ${isNeg()?`<div class="card" data-g="urus" id="akCard"><h3 style="font-size:18px
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>confirm2(b,'Klik lagi',async()=>{await API.delCuti(b.dataset.c);await muatCuti();rTetapan()}))}
  const tg=()=>{el.querySelectorAll('[data-g]').forEach(c=>c.classList.toggle('hide',c.dataset.g!==UI.tTab));el.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.tt===UI.tTab))};tg();
  el.querySelector('.subtabs').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;UI.tTab=b.dataset.tt;tg()};
+ if(semakSahaja(UI.unit)){el.querySelectorAll('[data-g=cetakan] input').forEach(i=>i.disabled=true);['tSimpan','tSimpanSg'].forEach(id=>$(id).classList.add('hide'));el.querySelector('[data-g=cetakan]').insertAdjacentHTML('afterbegin','<p class="note small">Paparan sahaja. Maklumat cetakan diurus oleh pembantu tadbir daerah berkenaan.</p>')}
  if(isNeg())rAkaun();
  if(isNeg())$('akAdd').onclick=async()=>{const e=$('akE').value.trim(),k=$('akK').value;if(!e||!k){toast('Isi e-mel dan kata laluan sementara.',1);return}try{await API.tambahAdmin(e,k);$('akE').value='';$('akK').value='';pop('ok','Admin Negeri ditambah',e);rAkaun()}catch(x){toast(x.message,1)}};
  if(DEMO)$('tReset').onclick=e=>confirm2(e.target,'Klik lagi untuk sahkan',async()=>{L=demoSeed();Lsave();await API.logout();location.hash='';location.reload()});
  else $('tPass').onclick=async()=>{const p=$('tP1').value;if(p.length<8){toast('Minimum 8 aksara.',1);return}try{await API.setPass(p);$('tP1').value='';pop('ok','Kata laluan ditukar','')}catch(x){toast('Gagal: '+x.message,1)}}}
 
+
+/* ========== NOTIFIKASI ========== */
+let NOTIF=[],nT=null,nLast=0;
+const nKey=()=>'hbh2_dibaca_'+(ME?(ME.id||ME.email||ME.kod_unit):'');
+const nDibaca=()=>{try{return new Set(JSON.parse(localStorage.getItem(nKey())||'[]'))}catch(e){return new Set()}};
+const nSimpan=set=>{try{localStorage.setItem(nKey(),JSON.stringify([...set].slice(-300)))}catch(e){}};
+async function kiraNotif(){if(!ME)return;const cur=ymd(today).slice(0,7),nx=geserB(cur,1),pv=geserB(cur,-1);const L_=[];const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+ const baru=d=>d&&(t0-new Date(d))/864e5<=10;
+ if(isNeg()){const[jc,jn,lc,lp]=await Promise.all([API.jadualBulan(cur),API.jadualBulan(nx),API.laporanBulan(cur),API.laporanBulan(pv)]);
+  [...jn,...jc].filter(r=>r.status==='dihantar').forEach(r=>L_.push({k:`jh-${r.kod_unit}-${r.bulan}-${r.dihantar_pada}`,c:'tugas',ic:'J',t:`Jadual ${unitPendek(r.kod_unit)} menunggu pengesahan`,d:`${bln(r.bulan)} · dihantar ${r.dihantar_pada?dmy(ymd(new Date(r.dihantar_pada))):''}`,go:['jadual',r.kod_unit,r.bulan]}));
+  [...lc,...lp].filter(r=>r.status==='dihantar').forEach(r=>L_.push({k:`lh-${r.kod_unit}-${r.minggu}-${r.dihantar_pada}`,c:'tugas',ic:'A',t:`Lampiran A ${unitPendek(r.kod_unit)} menunggu semakan`,d:`Minggu ${dmy(String(r.minggu).slice(0,10))}`,go:['laporan',r.kod_unit,r.bulan]}));
+  const akhir=tarikhAkhir(nx);const hari=Math.round((akhir-t0)/864e5);
+  if(hari<=7){const belum=UNITS.filter(u=>!jn.some(r=>r.kod_unit===u.kod&&['dihantar','disahkan'].includes(r.status)));
+   if(belum.length)L_.push({k:`jb-${nx}-${ymd(t0)}`,c:hari<0?'bad':'ingat',ic:'!',t:`${belum.length} unit belum hantar jadual ${bln(nx)}`,d:`${hari<0?'Tarikh akhir telah lepas':'Tarikh akhir '+dmy(ymd(akhir))}: ${belum.map(u=>unitPendek(u.kod)).join(', ')}`,go:['pemantauan',null,null]})}}
+ else{const k=ME.kod_unit;const[jc,jn,lc,lp]=await Promise.all([API.jadual(k,cur),API.jadual(k,nx),API.laporan(k,cur),API.laporan(k,pv)]);
+  [jc,jn].filter(Boolean).forEach(r=>{if(r.status==='dikembalikan')L_.push({k:`jk-${r.bulan}-${r.dikemaskini}`,c:'bad',ic:'↩',t:`Jadual ${bln(r.bulan)} dikembalikan oleh Negeri`,d:r.komen?`Komen: ${r.komen}`:'Sila semak dan hantar semula.',go:['jadual',k,r.bulan]});
+   if(r.status==='disahkan'&&baru(r.disahkan_pada))L_.push({k:`js-${r.bulan}-${r.disahkan_pada}`,c:'ok',ic:'✓',t:`Jadual ${bln(r.bulan)} telah disahkan`,d:`Disahkan ${dmy(ymd(new Date(r.disahkan_pada)))}`,go:['jadual',k,r.bulan]})});
+  [...lc,...lp].forEach(r=>{if(r.status==='dikembalikan')L_.push({k:`lk-${r.minggu}-${r.dikemaskini}`,c:'bad',ic:'↩',t:`Lampiran A minggu ${dmy(String(r.minggu).slice(0,10))} dikembalikan`,d:r.komen?`Komen: ${r.komen}`:'Sila semak dan hantar semula.',go:['laporan',k,r.bulan]});
+   if(r.status==='diterima'&&baru(r.dikemaskini))L_.push({k:`lt-${r.minggu}-${r.dikemaskini}`,c:'ok',ic:'✓',t:`Lampiran A minggu ${dmy(String(r.minggu).slice(0,10))} diterima`,d:'Diterima oleh Negeri',go:['laporan',k,r.bulan]})});
+  const akhir=tarikhAkhir(nx);const hari=Math.round((akhir-t0)/864e5);
+  if(hari<=7&&!(jn&&['dihantar','disahkan'].includes(jn.status)))L_.push({k:`jb-${nx}-${ymd(t0)}`,c:hari<0?'bad':'ingat',ic:'!',t:`Jadual ${bln(nx)} belum dihantar`,d:hari<0?`Tarikh akhir ${dmy(ymd(akhir))} telah lepas`:hari===0?'Tarikh akhir hari ini':`Tarikh akhir ${dmy(ymd(akhir))} · lagi ${hari} hari`,go:['jadual',k,nx]});
+  [pv,cur].forEach(b=>kumpulanMinggu(b).forEach(g=>{const tamat=g.d[g.d.length-1];const lalu=(t0-tamat)/864e5;if(lalu<1||lalu>21)return;const r=[...lc,...lp].find(x=>String(x.minggu).slice(0,10)===g.m);
+   if(!r||r.status==='draf')L_.push({k:`lb-${g.m}-${ymd(t0)}`,c:'ingat',ic:'!',t:`Lampiran A minggu ${dmy(g.m)} belum dihantar`,d:'Cetak, tandatangan, muat naik imbasan dan hantar ke Negeri.',go:['laporan',k,b]})}))}
+ const lama=new Set(NOTIF.map(n=>n.k));NOTIF=L_;lukisLoceng(NOTIF.some(n=>!lama.has(n.k))&&nLast>0);nLast=Date.now()}
+function lukisLoceng(goyang){const db=nDibaca();const n=NOTIF.filter(x=>!db.has(x.k)).length;const b=$('bellN');b.textContent=n>9?'9+':n;b.classList.toggle('hide',!n);
+ if(n&&(goyang||!$('bell').dataset.awal)){$('bell').dataset.awal=1;$('bell').classList.remove('goyang');void $('bell').offsetWidth;$('bell').classList.add('goyang')}
+ if(!$('notif').classList.contains('hide'))lukisPanel()}
+function lukisPanel(){const db=nDibaca();const el=$('notif');
+ el.innerHTML=`<header><h3>Notifikasi</h3>${NOTIF.some(x=>!db.has(x.k))?'<button id="nAll">Tandakan semua dibaca</button>':''}</header><div class="nl">${NOTIF.length?NOTIF.map((x,i)=>`<button class="ni ${x.c} ${db.has(x.k)?'':'baru'}" data-i="${i}"><i>${esc(x.ic)}</i><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="nkosong">Tiada notifikasi. Semua beres ✓</div>'}</div>`;
+ const all=$('nAll');if(all)all.onclick=()=>{const s_=nDibaca();NOTIF.forEach(x=>s_.add(x.k));nSimpan(s_);lukisLoceng()};
+ el.querySelectorAll('.ni').forEach(b=>b.onclick=()=>{const x=NOTIF[+b.dataset.i];const s_=nDibaca();s_.add(x.k);nSimpan(s_);el.classList.add('hide');lukisLoceng();
+  const[h,u,bl]=x.go;if(u&&isNeg()){UI.unit=u;sessionSet('unit',u);$('unitSel').value=u}if(bl){if(h==='jadual')UI.bulanJ=bl;else if(h==='laporan')UI.bulanL=bl}if(location.hash==='#'+h)route();else location.hash=h})}
+$('bell').onclick=e=>{e.stopPropagation();const el=$('notif');if(el.classList.contains('hide')){el.classList.remove('hide');lukisPanel()}else el.classList.add('hide')};
+document.addEventListener('click',e=>{const el=$('notif');if(!el.classList.contains('hide')&&!el.contains(e.target)&&e.target!==$('bell'))el.classList.add('hide')});
+function mulaNotif(){clearInterval(nT);NOTIF=[];nLast=0;delete $('bell').dataset.awal;kiraNotif().catch(()=>{});nT=setInterval(()=>{if(ME)kiraNotif().catch(()=>{})},120000)}
 /* ========== IKON MATA KATA LALUAN ========== */
 const EYE_ON='<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const EYE_OFF='<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a10.6 10.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
