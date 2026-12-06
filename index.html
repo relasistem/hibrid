@@ -453,7 +453,11 @@ const Local={
  async laporanBulan(b){return clone(L.laporan.filter(x=>x.bulan===b))},
  async saveLaporan(r){r={...clone(r),dikemaskini:new Date().toISOString()};L.laporan=L.laporan.filter(x=>!(x.kod_unit===r.kod_unit&&x.minggu===r.minggu));L.laporan.push(r);Lsave();return clone(r)},
  async upload(k,m,f){const ext=(f.name.split('.').pop()||'pdf').toLowerCase();const path=`${k}/${m}.${ext}`;L.fail[path]=f.size<1.5e6?await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}):'';Lsave();return path},
- async fileUrl(p){return L.fail[p]||null}
+ async fileUrl(p){return L.fail[p]||null},
+ async akaun(){if(!L.akaun){L.akaun=UNITS0.map(([k])=>({id:uid(),email:k==='NEGERI'?'harisan@rela.gov.my':'prd_'+k.toLowerCase().replace('_','')+'@rela.gov.my',peranan:k==='NEGERI'?'negeri':'daerah',kod_unit:k,tukar_kata:true,log_masuk:null}));Lsave()}return clone(L.akaun)},
+ async tambahAdmin(e,k){e=e.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error('E-mel tidak sah');if(k.length<8)throw new Error('Kata laluan sementara mesti sekurang-kurangnya 8 aksara');await Local.akaun();if(L.akaun.some(a=>a.email===e))throw new Error('E-mel ini sudah mempunyai akaun');L.akaun.splice(1,0,{id:uid(),email:e,peranan:'negeri',kod_unit:'NEGERI',tukar_kata:true,log_masuk:null});Lsave()},
+ async setKata(id,k){if(k.length<8)throw new Error('Kata laluan sementara mesti sekurang-kurangnya 8 aksara');await Local.akaun();const a=L.akaun.find(x=>x.id===id);if(a)a.tukar_kata=true;Lsave()},
+ async buangAdmin(id){await Local.akaun();if(L.akaun.filter(a=>a.peranan==='negeri').length<=1)throw new Error('Tidak boleh buang: ini satu-satunya Admin Negeri. Tambah admin pengganti dahulu.');L.akaun=L.akaun.filter(a=>a.id!==id);Lsave()}
 };
 
 /* ---------- lapisan data: SUPABASE ---------- */
@@ -478,7 +482,11 @@ const Remote={
  async laporanBulan(b){return ok(await sb.from('laporan').select('kod_unit,minggu,status,dihantar_pada').eq('bulan',b))},
  async saveLaporan(r){return ok(await sb.from('laporan').upsert({...r,dikemaskini:new Date().toISOString()}).select().single())},
  async upload(k,m,f){const ext=(f.name.split('.').pop()||'pdf').toLowerCase();const path=`${k}/${m}.${ext}`;ok(await sb.storage.from('lampiran').upload(path,f,{upsert:true,contentType:f.type}));return path},
- async fileUrl(p){return ok(await sb.storage.from('lampiran').createSignedUrl(p,600)).signedUrl}
+ async fileUrl(p){return ok(await sb.storage.from('lampiran').createSignedUrl(p,600)).signedUrl},
+ async akaun(){return ok(await sb.rpc('senarai_akaun'))},
+ async tambahAdmin(e,k){ok(await sb.rpc('tambah_admin_negeri',{p_emel:e,p_kata:k}))},
+ async setKata(id,k){ok(await sb.rpc('set_semula_kata',{p_id:id,p_kata:k}))},
+ async buangAdmin(id){ok(await sb.rpc('buang_admin_negeri',{p_id:id}))}
 };
 const API=DEMO?Local:Remote;
 
@@ -784,6 +792,14 @@ $('pList').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.data
  if(b.dataset.d)confirm2(b,'Klik lagi untuk padam',async()=>{try{await API.delPeg(b.dataset.d);rPegawai()}catch(x){toast('Gagal: '+x.message,1)}})};
 
 /* ========== TETAPAN ========== */
+async function rAkaun(){const el=$('akList');if(!el)return;let rows;try{rows=await API.akaun()}catch(x){el.className='';el.innerHTML=`<p class="note bad small">Gagal memuatkan senarai akaun: ${esc(x.message)}</p>`;return}
+ const nNeg=rows.filter(a=>a.peranan==='negeri').length;const saya=a=>DEMO?a.email==='harisan@rela.gov.my':a.id===ME.id;
+ el.className='';el.innerHTML=`<div style="overflow-x:auto"><table class="rep"><thead><tr><th>E-mel</th><th>Unit</th><th>Status</th><th style="text-align:right">Tindakan</th></tr></thead><tbody>${rows.map(a=>`<tr data-id="${esc(a.id)}"><td><b>${esc(a.email)}</b>${saya(a)?' <span class="st dihantar">Anda</span>':''}</td><td>${a.peranan==='negeri'?'<span class="st disahkan">Admin Negeri</span>':esc(unitPendek(a.kod_unit))}</td><td class="small">${a.tukar_kata?'<span class="st draf">Belum tetapkan kata laluan</span>':'Aktif'}${a.log_masuk?`<br><span class="muted">Log masuk: ${dmy(ymd(new Date(a.log_masuk)))}</span>`:''}</td>
+ <td style="text-align:right;white-space:nowrap"><span class="akSet"><button data-ak="set">Set semula kata laluan</button></span> ${a.peranan==='negeri'&&nNeg>1?`<button class="warn" data-ak="buang">${saya(a)?'Buang akaun saya':'Buang'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
+ el.onclick=async e=>{const b=e.target.closest('[data-ak]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;const a=rows.find(x=>String(x.id)===id);
+  if(b.dataset.ak==='set'){b.parentElement.innerHTML=`<input type="text" class="akNew" placeholder="Kata laluan sementara" style="width:200px;min-height:38px;display:inline-block" autocomplete="off"> <button data-ak="simpan" class="pri">Simpan</button>`;tr.querySelector('.akNew').focus();return}
+  if(b.dataset.ak==='simpan'){const k=tr.querySelector('.akNew').value;try{await API.setKata(id,k);pop('ok','Kata laluan diset semula',`${a.email} perlu menetapkan kata laluan baharu pada log masuk seterusnya.`);rAkaun()}catch(x){toast(x.message,1)}return}
+  if(b.dataset.ak==='buang')confirm2(b,saya(a)?'Klik lagi: buang akaun saya':'Klik lagi untuk buang',async()=>{try{await API.buangAdmin(id);if(saya(a)&&!DEMO){pop('ok','Akaun anda dibuang','Anda akan dilog keluar.');setTimeout(async()=>{await API.logout();ME=null;location.hash='';showLogin()},2000)}else{pop('ok','Akaun dibuang',a.email);rAkaun()}}catch(x){toast(x.message,1)}})}}
 const tahunCuti=()=>[...new Set([...CUTI.map(c=>String(c.tarikh).slice(0,4)),...Object.keys(CUTI_RASMI),String(today.getFullYear())])].sort();
 async function rTetapan(){if(!UI.cTahun)UI.cTahun=String(today.getMonth()===11?today.getFullYear()+1:today.getFullYear());const el=$('v-tetapan');const U={...(UNITS.find(u=>u.kod===UI.unit)||{})};
  el.innerHTML=`<div class="bar"><h2>Tetapan</h2></div>
@@ -797,6 +813,12 @@ async function rTetapan(){if(!UI.cTahun)UI.cTahun=String(today.getMonth()===11?t
  <p class="small muted">${isNeg()?`Terpakai kepada semua unit. Senarai rasmi Selangor diisi secara automatik dan boleh diubah: tukar nama terus dalam jadual, buang, atau tambah cuti tambahan yang diumumkan oleh Negeri.${CUTI_RASMI[UI.cTahun]?' Tarikh hari kebesaran Islam dan Deepavali tertakluk kepada perubahan.':''}`:'Diurus oleh admin Negeri.'}</p>
  ${isNeg()?'<div class="bar"><input type="date" id="cT"><input id="cN" placeholder="Nama cuti" style="width:260px"><button id="cAdd">Tambah</button></div>':''}
  <div style="overflow-x:auto"><table class="rep"><tbody>${CUTI.filter(c=>String(c.tarikh).startsWith(UI.cTahun)).map(c=>{const t=String(c.tarikh).slice(0,10);const w=pd(t).getDay();const hm=w===0||w===6;return`<tr style="${hm?'opacity:.55':''}"><td style="white-space:nowrap">${dmy(t)}</td><td>${HARI[w]}${hm?' <span class="small muted">(hujung minggu)</span>':''}</td><td>${isNeg()?`<input data-cn="${t}" value="${esc(c.nama)}" aria-label="Nama cuti ${dmy(t)}">`:esc(c.nama)}</td>${isNeg()?`<td style="width:1%"><button class="warn" data-c="${t}">Buang</button></td>`:''}</tr>`}).join('')||`<tr><td class="muted">Tiada cuti didaftarkan bagi ${UI.cTahun}.</td></tr>`}</tbody></table></div></div>
+${isNeg()?`<div class="card" style="margin-top:16px" id="akCard"><h3 style="font-size:18px;margin-bottom:6px">Pengurusan akaun</h3>
+ <p class="small muted">Hanya Admin Negeri nampak seksyen ini. Untuk serahan tugas: tambah admin pengganti, pastikan dia boleh log masuk, kemudian buang akaun lama. Data sistem tidak terjejas.</p>
+ <div id="akList" class="loading">Memuatkan…</div>
+ <h4 style="margin:18px 0 8px;font:600 15px 'Space Grotesk',sans-serif">Tambah Admin Negeri</h4>
+ <div class="bar"><input type="email" id="akE" placeholder="E-mel pegawai baharu" style="width:260px" autocomplete="off"><input type="text" id="akK" placeholder="Kata laluan sementara (min 8 aksara)" style="width:260px" autocomplete="off"><button class="pri" id="akAdd">Tambah admin</button></div>
+ <p class="small muted" style="margin:0">Beritahu pegawai baharu e-mel dan kata laluan sementara ini secara peribadi. Dia akan diminta menetapkan kata laluan sendiri pada log masuk pertama.</p></div>`:''}
  <div class="card" style="margin-top:16px"><h3 style="font-size:18px;margin-bottom:6px">Akaun</h3>
  ${DEMO?`<p class="small muted">Mod demo: tiada kata laluan. Sambungkan Supabase untuk log masuk sebenar.</p><button class="warn" id="tReset">Set semula data demo</button>`:`<p class="small muted">${esc(ME.email)}</p><div class="bar"><input type="password" id="tP1" placeholder="Kata laluan baharu (min 8 aksara)" autocomplete="new-password" style="width:280px"><button id="tPass">Tukar kata laluan</button></div>`}</div>`;
  const kumpul=()=>{const u={...U,kod:UI.unit,nama:$('tNama').value.trim(),pengesah_nama:$('tPN').value.trim(),pengesah_jawatan:$('tPJ').value.trim()};el.querySelectorAll('[data-sg]').forEach(i=>u[i.dataset.sg]=i.value.trim());return u};
@@ -807,6 +829,8 @@ async function rTetapan(){if(!UI.cTahun)UI.cTahun=String(today.getMonth()===11?t
   el.querySelectorAll('[data-cn]').forEach(i=>i.onchange=async()=>{const n=i.value.trim();if(!n){toast('Nama cuti tidak boleh kosong.',1);return}try{await API.saveCuti({tarikh:i.dataset.cn,nama:n});await muatCuti();toast('Nama cuti dikemas kini.')}catch(x){toast('Gagal: '+x.message,1)}});}
  if(isNeg()){$('cAdd').onclick=async()=>{const t=$('cT').value,n=$('cN').value.trim();if(!t||!n){toast('Isi tarikh dan nama cuti.',1);return}try{await API.saveCuti({tarikh:t,nama:n});await muatCuti();rTetapan();pop('ok','Cuti ditambah',n)}catch(x){toast('Gagal: '+x.message,1)}};
   el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>confirm2(b,'Klik lagi',async()=>{await API.delCuti(b.dataset.c);await muatCuti();rTetapan()}))}
+ if(isNeg())rAkaun();
+ if(isNeg())$('akAdd').onclick=async()=>{const e=$('akE').value.trim(),k=$('akK').value;if(!e||!k){toast('Isi e-mel dan kata laluan sementara.',1);return}try{await API.tambahAdmin(e,k);$('akE').value='';$('akK').value='';pop('ok','Admin Negeri ditambah',e);rAkaun()}catch(x){toast(x.message,1)}};
  if(DEMO)$('tReset').onclick=e=>confirm2(e.target,'Klik lagi untuk sahkan',async()=>{L=demoSeed();Lsave();await API.logout();location.hash='';location.reload()});
  else $('tPass').onclick=async()=>{const p=$('tP1').value;if(p.length<8){toast('Minimum 8 aksara.',1);return}try{await API.setPass(p);$('tP1').value='';pop('ok','Kata laluan ditukar','')}catch(x){toast('Gagal: '+x.message,1)}}}
 
