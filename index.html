@@ -173,6 +173,7 @@ button.ok{background:var(--ok);border-color:transparent;color:#fff}button.warn{b
 .grid th,.grid td{border-bottom:1px solid var(--line);padding:0;text-align:center;white-space:nowrap}
 .grid thead th{padding:6px 3px;font-weight:600;color:var(--mute);background:var(--panel)}
 .grid .wk{border-left:2px solid var(--blue)}
+.grid thead th.mg{color:var(--ink);font-weight:700}
 .grid .nm{position:sticky;left:0;background:var(--card);text-align:left;padding:6px 12px;min-width:200px;z-index:1;border-right:1px solid var(--line)}
 .grid .nm small{display:block;color:var(--mute);font-weight:400}
 .c{display:block;width:40px;height:32px;line-height:32px;margin:4px 2px;border:0;border-radius:8px;padding:0;min-height:0;background:light-dark(#f3f6ff,#141d3a);font-weight:700;font-size:11.5px;color:transparent}
@@ -703,7 +704,9 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const{out,bad}=semak(peg,bdr);
  const fw=new Set();const first=d=>{const k=ymd(weekStart(d));if(fw.has(k))return false;fw.add(k);return true};const fs=days.map(first);
  const wg=[];days.forEach(d=>{const k=ymd(weekStart(d));const l=wg[wg.length-1];if(l&&l.k===k)l.n++;else wg.push({k,n:1})});
- let h=`<thead><tr><th class="nm" style="text-align:center">Nama</th>${days.map((d,i)=>`<th class="${fs[i]?'wk':''}">${HARI[d.getDay()].slice(0,3)}<br>${d.getDate()}</th>`).join('')}<th>BDR</th></tr></thead><tbody>`;
+ // baris Minggu 1, 2, ... ikut pembahagian minggu yang sama dengan Lampiran A (kumpulanMinggu)
+ const kg=kumpulanMinggu(b);
+ let h=`<thead><tr><th class="nm" rowspan="2" style="text-align:center">Nama</th>${kg.map((w,i)=>`<th class="wk mg" colspan="${w.d.length}">Minggu ${i+1}</th>`).join('')}<th rowspan="2">BDR</th></tr><tr>${days.map((d,i)=>`<th class="${fs[i]?'wk':''}">${HARI[d.getDay()].slice(0,3)}<br>${d.getDate()}</th>`).join('')}</tr></thead><tbody>`;
  // hanya pegawai layak HBH dipaparkan; pegawai dikecualikan hanya muncul jika tersilap ada BDR (supaya boleh dibuang)
  const pegJ=peg.filter(p=>p.status==='layak'||(bdr[p.id]||[]).length);
  pegJ.forEach(p=>{const set=new Set(bdr[p.id]||[]);let nb=0;
