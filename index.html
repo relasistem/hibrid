@@ -393,9 +393,11 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
   #v-jadual .lay{display:block}
   #v-jadual .gwrap{overflow:visible;border-radius:0}
   .grid{width:100%;table-layout:fixed;font-size:8px;box-shadow:none;border-radius:0;border:1.5px solid #000;color:#000;background:#fff}
-  .grid th,.grid td{border-bottom:1px solid #999}
+  .grid th,.grid td{border-bottom:1px solid #999;border-left:1px solid #999}
   .grid thead th{background:#eee!important;color:#000;padding:2px 0}
-  .grid .nm{position:static;width:42mm;min-width:0;padding:2px 4px 2px 6px;white-space:normal;background:transparent;border-right:1px solid #000}
+  .grid .nm{position:static;width:var(--nmw,42mm);min-width:0;padding:2px 4px 2px 6px;white-space:normal;background:transparent;border-left:0;border-right:0;line-height:10px}
+  .grid .nm small{font-size:6.5px;line-height:8.5px}
+  .grid tbody .nm{height:var(--nmh,auto)}
   .grid .wk{border-left:1.5px solid #000}
   .c{width:calc(100% - 6px);height:15px;line-height:15px;margin:1px auto;border-radius:2px;font-size:7px;box-shadow:none!important;background:#fff}
   .c.BDR{background:#1f4fd8!important;color:#fff!important}
@@ -716,7 +718,7 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const N=peg.length;h+=`</tbody>`;
  // senarai cuti umum bulan ini di bawah legend CU
  $('jCuti').innerHTML=days.filter(d=>CM[ymd(d)]).map(d=>`${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} (${HARI[d.getDay()].slice(0,3)}): ${esc(CM[ymd(d)])}`).join('<br>');
- $('jGrid').innerHTML=row||peg.length?h:'';
+ $('jGrid').innerHTML=row||peg.length?h:'';ukurNama();
  // sisi
  const lay=peg.filter(p=>p.status==='layak').length;
  $('jSide').innerHTML=`<h3 style="font-size:18px;margin-bottom:10px">Semakan pematuhan</h3><div class="tiles" style="grid-template-columns:1fr 1fr;margin:0"><div class="tile"><b>${lay}</b><span>pegawai layak HBH</span></div><div class="tile"><b>${N-lay}</b><span>dikecualikan</span></div></div>
@@ -732,8 +734,20 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();await simpanJ();pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
  const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast('Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';await simpanJ();pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;await simpanJ();pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
- $('jCetak').onclick=()=>{document.body.classList.add('pj');tryPrint();setTimeout(()=>document.body.classList.remove('pj'),800)};
+ $('jCetak').onclick=()=>{document.body.classList.add('pj');ukurNama();tryPrint();setTimeout(()=>document.body.classList.remove('pj'),800)};
 }
+// cetakan: lajur Nama dilebarkan ikut nama paling panjang (had 70mm), dan semua baris diberi tinggi baris yang paling tinggi supaya seragam
+function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelectorAll('tbody th.nm')];if(!ths.length)return;
+ const cs=getComputedStyle(ths[0]),fam=cs.fontFamily,wt=cs.fontWeight,cx=document.createElement('canvas').getContext('2d');
+ const lebar=(s,f)=>{cx.font=f;return cx.measureText(s).width*1.06};
+ const fN=`${wt} 8px ${fam}`,fK=`400 6.5px ${fam}`,mm=96/25.4,pad=12;
+ const baris=(s,f,w)=>{let n=1,cur='';for(const k of s.split(/\s+/).filter(Boolean)){const t=cur?cur+' '+k:k;if(cur&&lebar(t,f)>w){n++;cur=k}else cur=t}return n};
+ const d=ths.map(th=>{const sm=th.querySelector('small');return{n:th.firstChild&&th.firstChild.nodeType===3?th.firstChild.nodeValue:'',k:sm?sm.textContent:''}});
+ const perlu=Math.max(...d.map(x=>Math.max(lebar(x.n,fN),lebar(x.k,fK))))+pad;
+ const W=Math.min(70*mm,Math.max(42*mm,perlu));
+ const H=Math.max(...d.map(x=>baris(x.n,fN,W-pad)*10+(x.k?baris(x.k,fK,W-pad)*8.5:0)));
+ g.style.setProperty('--nmw',W.toFixed(1)+'px');g.style.setProperty('--nmh',Math.ceil(H+5)+'px')}
+addEventListener('beforeprint',ukurNama);
 async function simpanJ(){clearTimeout(jSaveT);try{J.row=await API.saveJadual(J.row);drawJ();kiraNotif().catch(()=>{})}catch(x){toast('Gagal simpan: '+x.message,1)}}
 $('jGrid').onclick=e=>{const c=e.target.closest('button.c');if(!c||!jEdit())return;const{p,t}=c.dataset;const arr=J.row.bdr[p]=J.row.bdr[p]||[];const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);drawJ();clearTimeout(jSaveT);jSaveT=setTimeout(simpanJ,700)};
 $('jPrev').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,-1);rJadual()};$('jNext').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,1);rJadual()};
