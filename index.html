@@ -184,6 +184,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 .grid tfoot td{padding:6px 2px;font-weight:600;font-size:12px;background:var(--panel)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;font-size:13px}
 .legend i{display:inline-block;width:20px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:4px}
+.legend .cul{display:block;margin:3px 0 0 26px;color:var(--mute);line-height:1.5}.legend .cul:empty{display:none}
 .lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
 @media(max-width:1050px){.lay{grid-template-columns:minmax(0,1fr)}}
 .issues{padding-left:18px;margin:8px 0 0;font-size:13px}.issues li{margin-bottom:6px}
@@ -252,9 +253,9 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
     <div>
       <div class="gwrap"><table class="grid" id="jGrid"></table></div>
       <div class="legend">
-        <span><i style="background:var(--grad)"></i>BDR: Bekerja dari rumah</span>
-        <span><i style="background:repeating-linear-gradient(135deg,#c9d3f0 0 3px,transparent 3px 6px)"></i>CU: Cuti umum</span>
-        <span><i style="background:light-dark(#f3f6ff,#141d3a);box-shadow:inset 0 0 0 1px var(--line)"></i>Kosong: di pejabat</span>
+        <span><i class="lg-bdr" style="background:var(--grad)"></i>BDR: Bekerja dari rumah</span>
+        <span><i class="lg-cu" style="background:repeating-linear-gradient(135deg,#c9d3f0 0 3px,transparent 3px 6px)"></i>CU: Cuti umum<span class="cul" id="jCuti"></span></span>
+        <span><i class="lg-x" style="background:light-dark(#f3f6ff,#141d3a);box-shadow:inset 0 0 0 1px var(--line)"></i>Kosong: di pejabat</span>
       </div>
       <p class="small muted noprint" id="jHint"></p>
       <div class="sigs ponly" id="jSigs"></div>
@@ -391,17 +392,20 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
   #v-jadual{page:landskap;padding:0;max-width:none}
   #v-jadual .lay{display:block}
   #v-jadual .gwrap{overflow:visible;border-radius:0}
-  .grid{width:100%;table-layout:fixed;font-size:8px;box-shadow:none;border-radius:0;border:1px solid #000;color:#000;background:#fff}
+  .grid{width:100%;table-layout:fixed;font-size:8px;box-shadow:none;border-radius:0;border:1.5px solid #000;color:#000;background:#fff}
   .grid th,.grid td{border-bottom:1px solid #999}
   .grid thead th{background:#eee!important;color:#000;padding:2px 0}
-  .grid .nm{position:static;width:42mm;min-width:0;padding:2px 4px;white-space:normal}
+  .grid .nm{position:static;width:42mm;min-width:0;padding:2px 4px 2px 6px;white-space:normal;background:transparent;border-right:1px solid #000}
   .grid .wk{border-left:1.5px solid #000}
-  .c{width:auto;height:15px;line-height:15px;margin:1px;border-radius:2px;font-size:7px;box-shadow:none!important;background:#fff}
+  .c{width:calc(100% - 6px);height:15px;line-height:15px;margin:1px auto;border-radius:2px;font-size:7px;box-shadow:none!important;background:#fff}
   .c.BDR{background:#1f4fd8!important;color:#fff!important}
   .c.CU{background:#ddd!important;color:#000}
   .c.err{outline:0}
-  .grid tfoot td{background:#eee!important;color:#000}
-  .legend{font-size:9px;margin:6px 0}
+  .legend{font-size:9px;margin:6px 0;gap:22px}
+  .legend .lg-bdr{background:#1f4fd8!important}
+  .legend .lg-cu{background:#ddd!important}
+  .legend .lg-x{background:#fff!important;box-shadow:inset 0 0 0 1px #999!important}
+  .legend .cul{color:#000}
   #jPrintHead{font:12px Arial,sans-serif;margin-bottom:9mm;text-align:center}
   #jPrintHead div{margin-top:3px}
   #jPrintHead h2{font:700 15px Arial,sans-serif}
@@ -698,7 +702,9 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const fw=new Set();const first=d=>{const k=ymd(weekStart(d));if(fw.has(k))return false;fw.add(k);return true};const fs=days.map(first);
  const wg=[];days.forEach(d=>{const k=ymd(weekStart(d));const l=wg[wg.length-1];if(l&&l.k===k)l.n++;else wg.push({k,n:1})});
  let h=`<thead><tr><th class="nm" style="text-align:center">Nama</th>${days.map((d,i)=>`<th class="${fs[i]?'wk':''}">${HARI[d.getDay()].slice(0,3)}<br>${d.getDate()}</th>`).join('')}<th>BDR</th></tr></thead><tbody>`;
- peg.forEach(p=>{const set=new Set(bdr[p.id]||[]);let nb=0;
+ // hanya pegawai layak HBH dipaparkan; pegawai dikecualikan hanya muncul jika tersilap ada BDR (supaya boleh dibuang)
+ const pegJ=peg.filter(p=>p.status==='layak'||(bdr[p.id]||[]).length);
+ pegJ.forEach(p=>{const set=new Set(bdr[p.id]||[]);let nb=0;
   h+=`<tr><th class="nm" scope="row">${esc(p.nama)}<small>${esc(p.jawatan)}${p.status==='kecuali'?' · Dikecualikan HBH':''}</small></th>`;
   days.forEach((d,i)=>{const t=ymd(d);let cell;
    if(CM[t])cell=`<span class="c CU" title="${esc(CM[t])}">CU</span>`;
@@ -707,7 +713,9 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
    else cell=`<span class="c X"></span>`;
    h+=`<td class="${fs[i]?'wk':''}">${cell}</td>`});
   h+=`<td><b>${nb}</b></td></tr>`});
- const N=peg.length;h+=`</tbody><tfoot><tr><td class="nm">Di pejabat</td>${days.map((d,i)=>{const t=ymd(d);if(CM[t])return`<td class="${fs[i]?'wk':''}">–</td>`;const nb=peg.filter(p=>(bdr[p.id]||[]).includes(t)).length;return`<td class="${fs[i]?'wk':''}">${N?Math.round((N-nb)/N*100):0}%</td>`}).join('')}<td></td></tr></tfoot>`;
+ const N=peg.length;h+=`</tbody>`;
+ // senarai cuti umum bulan ini di bawah legend CU
+ $('jCuti').innerHTML=days.filter(d=>CM[ymd(d)]).map(d=>`${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} (${HARI[d.getDay()].slice(0,3)}): ${esc(CM[ymd(d)])}`).join('<br>');
  $('jGrid').innerHTML=row||peg.length?h:'';
  // sisi
  const lay=peg.filter(p=>p.status==='layak').length;
