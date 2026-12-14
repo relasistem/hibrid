@@ -475,7 +475,7 @@ let popT;function pop(k,title,msg){const[c,d]=POPK[k]||POPK.ok;const el=$('pop')
  el.innerHTML=`<div class="pcard" style="--k:${c}"><div class="pic ${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="40"/><circle class="cc" cx="50" cy="50" r="40"/><path class="ic" d="${d}"/></svg>${[0,45,90,135,180,225,270,315].map(a=>`<i style="--a:${a}deg"></i>`).join('')}</div><h3>${esc(title)}</h3>${msg?`<p>${esc(msg)}</p>`:''}<div class="pb"><b></b></div></div>`;
  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>el.classList.remove('on'),2300);el.onclick=()=>{clearTimeout(popT);el.classList.remove('on')}}
 let toastT;function toast(m,bad){const t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
-const tryPrint=()=>{try{window.print()}catch(e){}};
+const DALAM_APP=!!window.HBHApp;const tryPrint=()=>{try{if(DALAM_APP)window.HBHApp.print();else window.print()}catch(e){}};
 const confirm2=(btn,label,fn)=>{if(btn.dataset.sure){delete btn.dataset.sure;fn()}else{const o=btn.textContent;btn.dataset.sure=1;btn.textContent=label;setTimeout(()=>{if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=o}},4000)}};
 
 const UNITS0=[['NEGERI','PEJABAT RELA NEGERI SELANGOR'],['PETALING','PEJABAT RELA DAERAH PETALING'],['KLANG','PEJABAT RELA DAERAH KLANG'],['GOMBAK','PEJABAT RELA DAERAH GOMBAK'],['HULU_SELANGOR','PEJABAT RELA DAERAH HULU SELANGOR'],['KUALA_SELANGOR','PEJABAT RELA DAERAH KUALA SELANGOR'],['HULU_LANGAT','PEJABAT RELA DAERAH HULU LANGAT'],['KUALA_LANGAT','PEJABAT RELA DAERAH KUALA LANGAT'],['SEPANG','PEJABAT RELA DAERAH SEPANG'],['SABAK_BERNAM','PEJABAT RELA DAERAH SABAK BERNAM']];
@@ -818,7 +818,7 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();await simpanJ();pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
  const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast('Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';await simpanJ();pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;await simpanJ();pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
- $('jCetak').onclick=()=>{document.body.classList.add('pj');ukurNama();tryPrint();setTimeout(()=>document.body.classList.remove('pj'),800)};
+ $('jCetak').onclick=()=>{document.body.classList.add('pj');ukurNama();tryPrint();const buang=()=>document.body.classList.remove('pj');if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
 }
 // cetakan: lajur Nama dilebarkan ikut nama paling panjang (had 70mm), dan semua baris diberi tinggi baris yang paling tinggi supaya seragam
 function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelectorAll('tbody th.nm')];if(!ths.length)return;
