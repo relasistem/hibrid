@@ -161,8 +161,8 @@ button.ok{background:var(--ok);border-color:transparent;color:#fff}button.warn{b
 <div id="app" class="hide">
 <header class="top noprint">
   <div class="hrow">
-    <div><h1>Sistem Hari Bekerja Hibrid</h1><p>Jabatan Sukarelawan Malaysia Negeri Selangor · Ceraian SR.4.1.3: 3 hari di pejabat, 2 hari BDR</p></div>
-    <div class="who"><select id="unitSel" class="hide" aria-label="Pilih unit"></select><button id="bell" class="bell" aria-label="Notifikasi" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellN" class="hide">0</span></button><span class="chip" id="whoChip"></span><button id="keluar">Log keluar</button></div>
+    <div><h1>Sistem Hari Bekerja Hibrid</h1><div class="hmob"><b>Sistem HBH</b><small id="whoM"></small></div><p>Jabatan Sukarelawan Malaysia Negeri Selangor · Ceraian SR.4.1.3: 3 hari di pejabat, 2 hari BDR</p></div>
+    <div class="who"><select id="unitSel" class="hide" aria-label="Pilih unit"></select><button id="bell" class="bell" aria-label="Notifikasi" aria-haspopup="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span id="bellN" class="hide">0</span></button><span class="chip" id="whoChip"></span><button id="keluar" aria-label="Log keluar"><svg class="ki" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9"/></svg><span>Log keluar</span></button></div>
   </div>
   <nav class="tabs" id="tabs"></nav>
 </header>
@@ -252,7 +252,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
   <div id="jNotes" class="noprint"></div>
   <div class="lay">
     <div>
-      <div class="gwrap"><table class="grid" id="jGrid"></table></div>
+      <div class="gwrap"><table class="grid" id="jGrid"></table></div><div id="jMob" class="jmob"></div>
       <div class="legend">
         <span><i class="lg-bdr" style="background:var(--grad)"></i>BDR: Bekerja dari rumah</span>
         <span><i class="lg-cu" style="background:repeating-linear-gradient(135deg,#c9d3f0 0 3px,transparent 3px 6px)"></i>CU: Cuti umum<span class="cul" id="jCuti"></span></span>
@@ -331,6 +331,65 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 </style>
 <section class="band view" id="v-perancangan"></section>
 <section class="band view" id="v-tetapan"></section>
+
+<style>
+.tabs svg,.tabs .tb-s,.hmob,#keluar .ki{display:none}
+.hmob b{display:block;font:700 18px/1.15 "Space Grotesk",system-ui;background:linear-gradient(90deg,#fff 30%,#7fe6ff);-webkit-background-clip:text;background-clip:text;color:transparent}.hmob small{display:block;font-size:11.5px;color:#9fb0dd;letter-spacing:.3px;margin-top:1px}
+.jmob{display:none}
+.jm-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px;box-shadow:0 6px 18px light-dark(#1b2a6b10,#0005)}
+.jm-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.jm-h b{display:block;font-size:15px;line-height:1.3}.jm-h small{display:block;color:var(--mute);font-size:12px}
+.jm-n{flex:none;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel);color:var(--mute)}
+.jm-n.on{background:var(--grad);color:#fff}
+.jm-r{display:flex;align-items:center;gap:6px;padding:4px 0;border-top:1px dashed var(--line)}
+.jm-l{width:30px;flex:none;font-size:11.5px;font-weight:700;color:var(--mute)}
+.jm-d{flex:1 1 0;min-width:0;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:12.5px;font-weight:600;color:var(--ink);padding:4px;line-height:1.2}
+.jm-d em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--mute)}
+.jm-d.bdr{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px #00b3ff44}.jm-d.bdr em{color:#e6f7ff}
+.jm-d.cu{background:repeating-linear-gradient(135deg,light-dark(#dfe5f7,#1c2647) 0 5px,transparent 5px 10px);color:var(--mute)}
+.jm-d.err{outline:2px dashed var(--red);outline-offset:-2px}
+button.jm-d:active{transform:scale(.97)}
+@media(max-width:760px){
+ .top{position:sticky;top:0;z-index:40;padding:10px 14px 10px;padding-top:max(10px,env(safe-area-inset-top))}
+ .top .hrow{flex-wrap:nowrap;align-items:center;gap:8px}
+ .top .hrow>div:first-child{min-width:0;column-gap:10px}
+ .top .hrow>div:first-child p{display:none}
+ .top .hrow>div:first-child .lg{width:34px;grid-row:auto}
+ .top h1{display:none}.hmob{display:block;min-width:0}
+ .who{flex:none;flex-wrap:nowrap;gap:6px}
+ .who .chip,#keluar span{display:none}
+ #keluar{width:38px;padding:0;display:grid;place-items:center}#keluar .ki{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+ .hmob b{white-space:nowrap}
+ .who select{max-width:100px;font-size:13px;min-height:36px;padding:4px 8px}
+ .who button{min-height:36px;padding:4px 10px;font-size:13px}
+ .who .bell{width:38px;height:36px;min-height:36px}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:44;margin:0;gap:0;justify-content:space-around;overflow:visible;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:light-dark(#050a1ff2,#050a1ff2);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #ffffff1f;box-shadow:0 -8px 30px #0005}
+ .tabs a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 1px;border:0;background:none;border-radius:12px;font-size:10.5px;font-weight:600;color:#9fb0dd;letter-spacing:.1px}
+ .tabs a:hover{background:none}
+ .tabs svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+ .tabs .tb-l{display:none}.tabs .tb-s{display:block;white-space:nowrap}
+ .tabs a.on{background:none;box-shadow:none;color:#7fe6ff}
+ .tabs a.on svg{transform:translateY(-2px);filter:drop-shadow(0 0 8px #00d1ffaa)}
+ main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ #notif{top:62px}
+ .band{padding:16px 14px}
+ .bar{gap:8px}
+ .bar h2{font-size:22px;width:100%;margin-right:0}
+ #v-jadual .gwrap{display:none}
+ .jmob{display:block}
+ #jSide{margin-top:4px}
+ .ph-head{grid-template-columns:1fr;gap:8px}
+ .ph-t thead{display:none}
+ .ph-t,.ph-t tbody,.ph-t tr,.ph-t td{display:block;width:100%}
+ .ph-t tr{padding:10px 0;border-bottom:1px solid var(--line)}
+ .ph-t td{border:0;padding:3px 0}
+ .ph-t td.ph-nm{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.ph-t td.ph-nm small{display:inline}
+ .ph-t tr.ub td:first-child{box-shadow:none}.ph-t tr.ub{box-shadow:inset 3px 0 0 var(--amb);padding-left:10px}
+ .wa .phone{max-height:none}
+ .wa .acts>*{flex:1 1 auto}
+}
+@media print{.jmob{display:none!important}#v-jadual .gwrap{display:block!important}.tabs{display:none!important}}
+</style>
 </main>
 </div>
 
@@ -475,7 +534,9 @@ let popT;function pop(k,title,msg){const[c,d]=POPK[k]||POPK.ok;const el=$('pop')
  el.innerHTML=`<div class="pcard" style="--k:${c}"><div class="pic ${k}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bgc" cx="50" cy="50" r="40"/><circle class="cc" cx="50" cy="50" r="40"/><path class="ic" d="${d}"/></svg>${[0,45,90,135,180,225,270,315].map(a=>`<i style="--a:${a}deg"></i>`).join('')}</div><h3>${esc(title)}</h3>${msg?`<p>${esc(msg)}</p>`:''}<div class="pb"><b></b></div></div>`;
  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(popT);popT=setTimeout(()=>el.classList.remove('on'),2300);el.onclick=()=>{clearTimeout(popT);el.classList.remove('on')}}
 let toastT;function toast(m,bad){const t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
-const DALAM_APP=!!window.HBHApp;const tryPrint=()=>{try{if(DALAM_APP)window.HBHApp.print();else window.print()}catch(e){}};
+const DALAM_APP=!!window.HBHApp;const PENDEK={hariini:'Hari Ini',pemantauan:'Pantau',jadual:'Jadual',laporan:'Laporan',perancangan:'Harian',pegawai:'Pegawai',tetapan:'Tetapan'};
+const IKON={hariini:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pemantauan:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',jadual:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',laporan:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',perancangan:'<path d="M9 3h6v4H9z"/><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3M9 12h6M9 16h4"/>',pegawai:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.6-5-4-5.6"/>',tetapan:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
+const tryPrint=()=>{try{if(DALAM_APP)window.HBHApp.print();else window.print()}catch(e){}};
 const confirm2=(btn,label,fn)=>{if(btn.dataset.sure){delete btn.dataset.sure;fn()}else{const o=btn.textContent;btn.dataset.sure=1;btn.textContent=label;setTimeout(()=>{if(btn.dataset.sure){delete btn.dataset.sure;btn.textContent=o}},4000)}};
 
 const UNITS0=[['NEGERI','PEJABAT RELA NEGERI SELANGOR'],['PETALING','PEJABAT RELA DAERAH PETALING'],['KLANG','PEJABAT RELA DAERAH KLANG'],['GOMBAK','PEJABAT RELA DAERAH GOMBAK'],['HULU_SELANGOR','PEJABAT RELA DAERAH HULU SELANGOR'],['KUALA_SELANGOR','PEJABAT RELA DAERAH KUALA SELANGOR'],['HULU_LANGAT','PEJABAT RELA DAERAH HULU LANGAT'],['KUALA_LANGAT','PEJABAT RELA DAERAH KUALA LANGAT'],['SEPANG','PEJABAT RELA DAERAH SEPANG'],['SABAK_BERNAM','PEJABAT RELA DAERAH SABAK BERNAM']];
@@ -629,9 +690,9 @@ async function masuk(){
  $('login').classList.add('hide');$('app').classList.remove('hide');
  if(!UI.unit)UI.unit=isNeg()?(sessionGet('unit')||'NEGERI'):ME.kod_unit;
  const sel=$('unitSel');sel.classList.toggle('hide',!isNeg());sel.innerHTML=UNITS.map(u=>`<option value="${esc(u.kod)}">${esc(unitPendek(u.kod))}</option>`).join('');sel.value=UI.unit;
- $('whoChip').textContent=isNeg()?'Admin Negeri':unitPendek(ME.kod_unit)+' · Pembantu Tadbir';
+ $('whoChip').textContent=isNeg()?'Admin Negeri':unitPendek(ME.kod_unit)+' · Pembantu Tadbir';$('whoM').textContent=isNeg()?'Admin Negeri':'PRD '+unitPendek(ME.kod_unit);
  const tabs=[['hariini','Hari Ini']].concat(isNeg()?[['pemantauan','Pemantauan']]:[]).concat([['jadual','Jadual HBH'],['laporan','Laporan Mingguan'],['perancangan','Perancangan Harian'],['pegawai','Pegawai'],['tetapan','Tetapan']]);
- $('tabs').innerHTML=tabs.map(([h,t])=>`<a href="#${h}">${t}</a>`).join('');
+ $('tabs').innerHTML=tabs.map(([h,t])=>`<a href="#${h}" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[h]}</svg><span class="tb-l">${t}</span><span class="tb-s">${PENDEK[h]}</span></a>`).join('');
  splashOff(route);mulaNotif()}
 const sessionGet=k=>{try{return sessionStorage.getItem('hbh2_'+k)}catch(e){return null}};
 const sessionSet=(k,v)=>{try{sessionStorage.setItem('hbh2_'+k,v)}catch(e){}};
@@ -706,7 +767,7 @@ function lukisPH(){const el=$('v-perancangan');const{kod,t,d,peg,j}=PH;const ro=
  <div class="ph-lay"><div class="card"><div class="ph-head"><label>Negeri / Daerah<input id="phLabel" value="${esc(PH.data.label||'')}" ${ro?'disabled':''}></label><label>Masa<input id="phMasa" value="${esc(PH.data.masa||'')}" ${ro?'disabled':''}></label></div>
  <div class="ph-chips">${PH_ST.filter(([k])=>kira[k]).map(([k])=>`<span class="st ${k==='pejabat'?'disahkan':k==='bdr'?'dihantar':'draf'}">${PH_PILIH[k].replace(' (taip sendiri)','')}: ${kira[k]}</span>`).join('')}<span class="ph-save" id="phSave">${PH.ada?'Disimpan':'Ikut jadual (belum diubah)'}</span></div>
  <div style="overflow-x:auto"><table class="ph-t"><thead><tr><th>Pegawai</th><th>Status hari ini</th><th>Catatan (pilihan)</th></tr></thead><tbody>
- ${peg.map(p=>{const r=phRow(p);const ub=r.s!==phAuto(p);return`<tr class="${ub?'ub':''}" data-p="${esc(p.id)}"><td><b>${esc(p.nama)}</b><small>${esc(p.singkatan||p.jawatan||'')}${ub?' · diubah daripada jadual':''}</small></td>
+ ${peg.map(p=>{const r=phRow(p);const ub=r.s!==phAuto(p);return`<tr class="${ub?'ub':''}" data-p="${esc(p.id)}"><td class="ph-nm"><b>${esc(p.nama)}</b><small>${esc(p.singkatan||p.jawatan||'')}${ub?' · diubah daripada jadual':''}</small></td>
   <td><select data-f="s" ${ro?'disabled':''} aria-label="Status ${esc(p.nama)}">${PH_ST.map(([k])=>`<option value="${k}" ${r.s===k?'selected':''}>${PH_PILIH[k]}</option>`).join('')}</select>${r.s==='lain'?`<input data-f="lain" value="${esc(r.lain)}" placeholder="cth. MESYUARAT DI KDN" style="margin-top:6px" ${ro?'disabled':''}>`:''}</td>
   <td><input data-f="cat" value="${esc(r.cat)}" placeholder="cth. Kursus di ILPP" ${ro?'disabled':''} aria-label="Catatan ${esc(p.nama)}"></td></tr>`}).join('')}</tbody></table></div></div>
  <div class="wa"><div class="card"><h3 style="font-size:17px;margin-bottom:10px">Pratonton WhatsApp</h3><div class="phone"><div class="bub" id="phOut"></div></div>
@@ -803,6 +864,15 @@ function drawJ(){const{kod,b,peg,row}=J;const days=hariBulan(b);const bdr=row?ro
  // senarai cuti umum bulan ini di bawah legend CU
  $('jCuti').innerHTML=days.filter(d=>CM[ymd(d)]).map(d=>`${d.getDate()} ${BLN[d.getMonth()].slice(0,3)} (${HARI[d.getDay()].slice(0,3)}): ${esc(CM[ymd(d)])}`).join('<br>');
  $('jGrid').innerHTML=row||peg.length?h:'';ukurNama();
+ // paparan telefon: satu kad bagi setiap pegawai, hari Selasa/Khamis mengikut minggu
+ const ed=jEdit();
+ $('jMob').innerHTML=(row||peg.length)?(ed?'<p class="small muted" style="margin:0 0 10px">Ketik hari untuk tanda atau buang BDR.</p>':'')+pegJ.map(p=>{const set=new Set(bdr[p.id]||[]);const nb=[...set].filter(t=>t.startsWith(b)).length;
+  return`<div class="jm-card"><div class="jm-h"><div><b>${esc(p.nama)}</b><small>${esc(p.singkatan||p.jawatan)}</small></div><span class="jm-n ${nb?'on':''}">${nb} BDR</span></div>
+  <div class="jm-w">${kg.map((w,i)=>{const ds=w.d.filter(d=>FLEX.includes(d.getDay()));if(!ds.length)return'';return`<div class="jm-r"><span class="jm-l">M${i+1}</span>${ds.map(d=>{const t=ymd(d);const lb=`${HARI[d.getDay()].slice(0,3)} ${d.getDate()}`;
+   if(CM[t])return`<span class="jm-d cu" title="${esc(CM[t])}">${lb}<em>CU</em></span>`;
+   const on=set.has(t);const er=bad.has(p.id+t)?' err':'';
+   if(ed&&(p.status==='layak'||on))return`<button class="jm-d ${on?'bdr':''}${er}" data-p="${p.id}" data-t="${t}" aria-pressed="${on}">${lb}<em>${on?'BDR':'Pejabat'}</em></button>`;
+   return`<span class="jm-d ${on?'bdr':''}${er}">${lb}<em>${on?'BDR':'Pejabat'}</em></span>`}).join('')}</div>`}).join('')}</div></div>`}).join(''):'';
  // sisi
  const lay=peg.filter(p=>p.status==='layak').length;
  $('jSide').innerHTML=`<h3 style="font-size:18px;margin-bottom:10px">Semakan pematuhan</h3><div class="tiles" style="grid-template-columns:1fr 1fr;margin:0"><div class="tile"><b>${lay}</b><span>pegawai layak HBH</span></div><div class="tile"><b>${N-lay}</b><span>dikecualikan</span></div></div>
@@ -833,6 +903,7 @@ function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelecto
  g.style.setProperty('--nmw',W.toFixed(1)+'px');g.style.setProperty('--nmh',Math.ceil(H+5)+'px')}
 addEventListener('beforeprint',ukurNama);
 async function simpanJ(){clearTimeout(jSaveT);try{J.row=await API.saveJadual(J.row);drawJ();kiraNotif().catch(()=>{})}catch(x){toast('Gagal simpan: '+x.message,1)}}
+$('jMob').onclick=e=>{const c=e.target.closest('button.jm-d');if(!c||!jEdit())return;const{p,t}=c.dataset;const arr=J.row.bdr[p]=J.row.bdr[p]||[];const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);drawJ();clearTimeout(jSaveT);jSaveT=setTimeout(simpanJ,700)};
 $('jGrid').onclick=e=>{const c=e.target.closest('button.c');if(!c||!jEdit())return;const{p,t}=c.dataset;const arr=J.row.bdr[p]=J.row.bdr[p]||[];const i=arr.indexOf(t);if(i>=0)arr.splice(i,1);else arr.push(t);drawJ();clearTimeout(jSaveT);jSaveT=setTimeout(simpanJ,700)};
 $('jPrev').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,-1);rJadual()};$('jNext').onclick=()=>{UI.bulanJ=geserB(UI.bulanJ,1);rJadual()};
 $('jBulan').onchange=e=>{if(e.target.value){UI.bulanJ=e.target.value;rJadual()}};
