@@ -618,6 +618,7 @@ button.jm-d:active{transform:scale(.97)}
 #notif header button{min-height:32px;padding:4px 10px;font-size:12.5px;border:0;background:var(--panel);color:var(--blue)}
 #notif .nl{overflow-y:auto;padding:6px}
 .ni{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;border-radius:12px;padding:10px;min-height:0;font-weight:400}
+button.ni.ok{background:none;color:var(--ink)}button.ni.ok.baru{background:light-dark(#c3daff,#14204a)}button.ni.ok:hover{background:var(--panel)}
 .ni:hover{background:var(--panel);transform:none!important;box-shadow:none!important}
 .ni i{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:15px;color:#fff}
 .ni.bad i{background:var(--red)}.ni.tugas i{background:var(--blue)}.ni.ok i{background:var(--ok)}.ni.ingat i{background:var(--amb)}
@@ -1447,7 +1448,7 @@ async function kiraNotif(){if(!ME)return;const cur=ymd(today).slice(0,7),nx=gese
    if(r.status==='diterima'&&baru(r.dikemaskini))L_.push({k:`lt-${r.minggu}-${r.dikemaskini}`,c:'ok',ic:'✓',t:`Lampiran A minggu ${dmy(String(r.minggu).slice(0,10))} diterima`,d:'Diterima oleh Negeri',go:['laporan',k,r.bulan,String(r.minggu).slice(0,10)]})});
   const akhir=tarikhAkhir(nx);const hari=Math.round((akhir-t0)/864e5);
   if(hari<=7&&!(jn&&['dihantar','disahkan'].includes(jn.status)))L_.push({k:`jb-${nx}-${ymd(t0)}`,c:hari<0?'bad':'ingat',ic:'!',t:`Jadual ${bln(nx)} belum dihantar`,d:hari<0?`Tarikh akhir ${dmy(ymd(akhir))} telah lepas`:hari===0?'Tarikh akhir hari ini':`Tarikh akhir ${dmy(ymd(akhir))} · lagi ${hari} hari`,go:['jadual',k,nx]});
-  [pv,cur].forEach(b=>kumpulanMinggu(b).forEach(g=>{const tamat=g.d[g.d.length-1];const lalu=(t0-tamat)/864e5;if(lalu<1||lalu>21)return;const r=[...lc,...lp].find(x=>String(x.minggu).slice(0,10)===g.m);
+  [pv,cur].filter(b=>b>=MULA).forEach(b=>kumpulanMinggu(b).forEach(g=>{const tamat=g.d[g.d.length-1];const lalu=(t0-tamat)/864e5;if(lalu<1||lalu>21)return;const r=[...lc,...lp].find(x=>String(x.minggu).slice(0,10)===g.m);
    if(!r||r.status==='draf')L_.push({k:`lb-${g.m}-${ymd(t0)}`,c:t0>akhirLampiran(g)?'bad':'ingat',ic:'!',t:`Lampiran A minggu ${dmy(g.m)} ${t0>akhirLampiran(g)?'sudah lewat':'belum dihantar'}`,d:'Cetak, tandatangan, muat naik imbasan dan hantar ke Negeri.',go:['laporan',k,b,g.m]})}))}
  const lama=new Set(NOTIF.map(n=>n.k));NOTIF=L_;lukisLoceng(NOTIF.some(n=>!lama.has(n.k))&&nLast>0);nLast=Date.now()}
 function lukisLoceng(goyang){const db=nDibaca();const n=NOTIF.filter(x=>!db.has(x.k)).length;const b=$('bellN');b.textContent=n>9?'9+':n;b.classList.toggle('hide',!n);
