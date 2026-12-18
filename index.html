@@ -201,7 +201,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 /* daerah: Disediakan di kiri, Disokong tepat di tengah, Diluluskan rapat ke tepi kanan jadual */
 .sigs.tiga{grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr)}.sigs.tiga>div:last-child{justify-self:end}
 /* garis tandatangan: titik-titik, panjangnya ikut nama (bukan jawatan) */
-.sigs .tn{display:inline-block;max-width:100%}.sigs .tn>.ln{border:0!important;transform:none!important;width:0;min-width:100%;overflow:hidden;white-space:nowrap;line-height:1;margin:0 0 3px}
+.tt .tn{display:inline-block;max-width:100%}.tt .tn b{font-weight:700}.tt .tn>.ln{border:0!important;transform:none!important;width:0;min-width:100%;overflow:hidden;white-space:nowrap;line-height:1;margin:0 0 3px}
 </style>
 <main>
 <style>
@@ -1105,7 +1105,7 @@ const jEdit=()=>{if(!J.row||semakSahaja(J.kod))return false;const s=J.row.status
 const TICK='<svg class="tkb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.8l5.2 5.2L20 6.8"/></svg>';
 const ktsJadual=(kod,b,peg,bdr,tt)=>({tajuk:`JADUAL HARI BEKERJA HIBRID (HBH) · ${bln(b).toUpperCase()}`,unit:unitNama(kod),N:peg.map(p=>({n:p.nama,k:(p.jawatan||'')+(p.status==='kecuali'?' · Dikecualikan HBH':''),s:new Set(bdr[p.id]||[])})),
  minggu:kumpulanMinggu(b).map(w=>w.d),hari:hariBulan(b).map(d=>({t:ymd(d),h:HARI[d.getDay()].slice(0,3),n:d.getDate(),c:CM[ymd(d)]||''})),tt});
-const ttdJadual=(kod,s)=>{if(s==='disahkan')return'';const U=UNITS.find(u=>u.kod===kod)||{},sg=SIGS(kod);return`<div class="sigs${sg.length===2?' dua':sg.length===3?' tiga':''}" style="--n:${sg.length}">`+sg.map(([r,l])=>`<div>${l}:<br><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p style="margin:0">(${U['jad_'+r+'_nama']?esc(U['jad_'+r+'_nama']):'&nbsp;'.repeat(50)})</p></div><p style="margin:0">${esc(U['jad_'+r+'_jawatan']||'')}</p><p style="margin:4px 0 0">Tarikh: ....................</p></div></div>`).join('')+'</div>'};
+const ttdJadual=(kod,s)=>{if(s==='disahkan')return'';const U=UNITS.find(u=>u.kod===kod)||{},sg=SIGS(kod);return`<div class="sigs${sg.length===2?' dua':sg.length===3?' tiga':''}" style="--n:${sg.length}">`+sg.map(([r,l])=>`<div>${l}:<br><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p style="margin:0"><b>(${U['jad_'+r+'_nama']?esc(U['jad_'+r+'_nama']):'&nbsp;'.repeat(50)})</b></p></div><p style="margin:0">${esc(U['jad_'+r+'_jawatan']||'')}</p><p style="margin:4px 0 0">Tarikh: ....................</p></div></div>`).join('')+'</div>'};
 function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=hariBulan(b),bdr=row?row.bdr:{},s=row?row.status:null,ed=jEdit();
  const pegJ=pegPapar(peg,bdr),{out,bad}=semak(peg,bdr),layak=peg.filter(p=>p.status==='layak').length,cap=ringkas(capJadual(peg,bdr));
  // status
@@ -1321,7 +1321,7 @@ function sheet(kod,g,rows,kunci){const U=UNITS.find(u=>u.kod===kod)||{},P=kunci|
  return`<article class="lampA"><p class="r">LAMPIRAN A</p><p class="t">LAPORAN MINGGUAN KEHADIRAN BERTUGAS DI PEJABAT SEMASA TEMPOH HARI BEKERJA HIBRID JABATAN SUKARELAWAN MALAYSIA, KEMENTERIAN DALAM NEGERI</p>
  <p>TARIKH : <b>${tkh(a)} HINGGA ${tkh(b)}</b></p><p>BAHAGIAN/ PRN/ PRD : <b>${esc(U.nama||'')}</b></p>
  <div class="lt"><table><thead><tr><th>HARI (TARIKH)</th><th>PENGISIAN PERJAWATAN (TERMASUK MYSTEP)</th><th>JUMLAH KEHADIRAN</th><th>PERATUS KEHADIRAN</th></tr></thead><tbody>${tr}</tbody></table></div>
- <div class="sah"><p>DISAHKAN OLEH:</p><div class="tt"><div class="ln"></div><p>(${P.nama?esc(P.nama):'&nbsp;'.repeat(60)})</p><p>${esc(P.jawatan||'')}</p></div></div></article>`}
+ <div class="sah"><p>DISAHKAN OLEH:</p><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p><b>(${P.nama?esc(P.nama):'&nbsp;'.repeat(60)})</b></p></div><p>${esc(P.jawatan||'')}</p></div></div></article>`}
 let ovUrl=null;
 function tutupOv(){$('ov').classList.add('hide');$('ov').innerHTML='';if(ovUrl){URL.revokeObjectURL(ovUrl);ovUrl=null}}
 /* imbasan: PDF dipaparkan terus dalam halaman; jika pelayar tidak boleh, beri pautan */
