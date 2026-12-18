@@ -702,7 +702,11 @@ let popT;function pop(k,title,msg){const[c,d]=POPK[k]||POPK.ok;const el=$('pop')
 let toastT;function toast(m,bad){const t=$('toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>t.style.display='none',3500)}
 const DALAM_APP=!!window.HBHApp;const PENDEK={hariini:'Hari Ini',pemantauan:'Pantau',jadual:'Jadual',laporan:'Laporan',pegawai:'Pegawai',tetapan:'Tetapan'};
 const IKON={hariini:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',pemantauan:'<path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/>',jadual:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',laporan:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',pegawai:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4.5a4 4 0 0 1 0 7M22 21c0-3-1.6-5-4-5.6"/>',tetapan:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/>'};
-const tryPrint=()=>{try{if(DALAM_APP)window.HBHApp.print();else window.print()}catch(e){}};
+const tryPrint=nama=>{const t0=document.title;if(nama)document.title=nama;try{if(DALAM_APP)window.HBHApp.print();else window.print()}catch(e){}
+ if(nama){let siap=0;const balik=()=>{if(!siap){siap=1;document.title=t0}};addEventListener('afterprint',balik,{once:true});setTimeout(balik,DALAM_APP?60000:1500)}};
+/* nama fail PDF: IPRN bagi Ibu Pejabat, nama daerah bagi daerah; bulan ringkas (Jan 2027) */
+const unitPdf=k=>k==='NEGERI'?'IPRN':unitNama(k).replace(/^PEJABAT RELA DAERAH /,'').toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase());
+const blnPdf=b=>`${BLN[+b.slice(5,7)-1].slice(0,3)} ${b.slice(0,4)}`;
 const confirm2=(btn,label,fn)=>{if(btn.dataset.sure){delete btn.dataset.sure;fn()}else{const t=btn.querySelector('[data-teks]')||btn,o=t.textContent;btn.dataset.sure=1;t.textContent=label;setTimeout(()=>{if(btn.dataset.sure){delete btn.dataset.sure;t.textContent=o}},4000)}};
 
 const UNITS0=[['NEGERI','IBU PEJABAT RELA NEGERI SELANGOR'],['PETALING','PEJABAT RELA DAERAH PETALING'],['KLANG','PEJABAT RELA DAERAH KLANG'],['GOMBAK','PEJABAT RELA DAERAH GOMBAK'],['HULU_SELANGOR','PEJABAT RELA DAERAH HULU SELANGOR'],['KUALA_SELANGOR','PEJABAT RELA DAERAH KUALA SELANGOR'],['HULU_LANGAT','PEJABAT RELA DAERAH HULU LANGAT'],['KUALA_LANGAT','PEJABAT RELA DAERAH KUALA LANGAT'],['SEPANG','PEJABAT RELA DAERAH SEPANG'],['SABAK_BERNAM','PEJABAT RELA DAERAH SABAK BERNAM']];
@@ -1161,7 +1165,7 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
  const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}J.row.pegawai=petikPeg(peg);J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();if(await simpanJ())pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
  const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast(milik(kod)?'Betulkan isu pematuhan dahulu sebelum sahkan.':'Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}if(!J.row.pegawai||milik(kod))J.row.pegawai=petikPeg(peg);J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';if(await simpanJ())pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;if(await simpanJ())pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
- const jc=$('jCetak');if(jc)jc.onclick=()=>{document.body.classList.add('pj');lukisKertas();tryPrint();if(ubah){try{localStorage.setItem(kCetak(),cap)}catch(e){}}const buang=()=>{document.body.classList.remove('pj');if(ubah&&J&&J.kod===kod&&J.b===b)drawJ()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
+ const jc=$('jCetak');if(jc)jc.onclick=()=>{document.body.classList.add('pj');lukisKertas();tryPrint(`Jadual HBH ${unitPdf(kod)} ${blnPdf(b)}`);if(ubah){try{localStorage.setItem(kCetak(),cap)}catch(e){}}const buang=()=>{document.body.classList.remove('pj');if(ubah&&J&&J.kod===kod&&J.b===b)drawJ()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
 }
 // cetakan: lajur Nama dilebarkan ikut nama paling panjang (had 70mm), dan semua baris diberi tinggi baris yang paling tinggi supaya seragam
 function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelectorAll('tbody th.nm')];if(!ths.length)return;
@@ -1298,7 +1302,7 @@ $('lAtas').addEventListener('change',async e=>{const el=e.target;if(el.dataset.a
 $('v-minggu').addEventListener('click',klikL);$('ppop').addEventListener('click',e=>{if($('lAtas').contains(e.target)&&!$('v-minggu').contains(e.target))klikL(e)});
 async function klikL(e){const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,g=mingguL(),rows=barisMinggu(g);
  if(a==='fail-lihat'){const p=LP.laps[g.m].fail_path;bukaFail(await API.fileUrl(p),p);return}
- if(a==='cetak'){if(lEdit((LP.laps[g.m]||{status:'belum'}).status))try{localStorage.setItem(kCetakL(),ringkas(capL(rows)))}catch(x){}tryPrint();lukisAtasL();return}
+ if(a==='cetak'){if(lEdit((LP.laps[g.m]||{status:'belum'}).status))try{localStorage.setItem(kCetakL(),ringkas(capL(rows)))}catch(x){}tryPrint(`Lampiran A ${unitPdf(LP.kod)} Minggu ${LP.g.findIndex(x=>x.m===g.m)+1} ${blnPdf(LP.b)}`);lukisAtasL();return}
  const r=rekodL(),simpan=async()=>{if(await simpanL(r)){if(LP.m===g.m)drawL();return true}};
  if(a==='asal'){confirm2(b,'Klik lagi untuk set semula',()=>{r.baris=asalBaris(g);ubahL(r,0);lukisBarisL()});return}
  if(a==='hantar'){if(!r.fail_path){toast('Muat naik imbasan dahulu.',1);return}if(harian0()<mulaHantar(rows)){toast('Minggu ini belum habis.',1);return}
