@@ -189,6 +189,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 .c.X{background:transparent}
 .c.err{outline:2px dashed var(--red);outline-offset:-2px}
 .c.amb,.jm-d.amb{outline:2px dashed var(--amb);outline-offset:-2px}
+#cImbas{display:none}
 .note.amb{background:light-dark(#ffe6ad,#3a2a0c);box-shadow:inset 4px 0 0 var(--amb)}.jst-s{margin:6px 0 0;white-space:pre-line}
 .st.amaran{background:#ffb02026;color:light-dark(#694300,#ffcf70);box-shadow:inset 0 0 0 1px #ffb02080;white-space:normal}
 #jJust{width:min(100%,var(--tws,100%));margin:14px auto 0}#jJust:empty{display:none}.jjust textarea{min-height:64px;resize:vertical;font-size:14.5px;line-height:1.5}.jjust small{font-size:12.5px}
@@ -696,6 +697,7 @@ button.ni.ok{background:none;color:var(--ink)}button.ni.ok.baru{background:light
 </style>
 <div id="notif" class="hide" role="dialog" aria-label="Notifikasi"></div>
 <div id="toast" role="status"></div>
+<div id="cImbas" aria-hidden="true"></div>
 
 <style>
 @media print{
@@ -709,6 +711,9 @@ button.ni.ok{background:none;color:var(--ink)}button.ni.ok.baru{background:light
   #lKertas{padding:17mm 18mm 0}#lKertas .lampA{max-width:none;margin:0;padding:0}
   .lt::before,.lt th::before,.lt td::before,#lKertas .ln{transform:scaleY(.78)}.lt::after,.lt th::after,.lt td::after{transform:scaleX(.78)}.lt::after,.lt th::after,.lt td::after{bottom:.6px}.lt::before,.lt th::before,.lt td::before{right:.6px}
   body.pj .view:not(#v-bulan){display:none!important}
+  /* cetak imbasan JPG: hanya gambar imbasan, sebesar yang muat dalam A4 */
+  body.pimg>*:not(#cImbas){display:none!important}body.pimg #cImbas{display:block!important}#cImbas.mL{page:imbasL}#cImbas.mP{page:imbasP}
+  #cImbas img{display:block;margin:0 auto;object-fit:contain}#cImbas.mL img{width:281mm;height:193mm}#cImbas.mP img{width:194mm;height:280mm}
   #v-bulan{page:landskap;padding:0;max-width:none}
   :root{color-scheme:light!important}
   #v-bulan .gwrap,#v-bulan .legend,#v-bulan .jmob{display:none!important}
@@ -720,6 +725,8 @@ button.ni.ok{background:none;color:var(--ink)}button.ni.ok.baru{background:light
 }
 @page landskap{size:A4 landscape;margin:0}
 @page potret{size:A4 portrait;margin:0}
+@page imbasL{size:A4 landscape;margin:8mm}
+@page imbasP{size:A4 portrait;margin:8mm}
 </style>
 
 <script>
@@ -1186,10 +1193,12 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
   <span class="lk ${kl(3)} ${n===3?'diam':''}" title="${SIGS(kod).map(x=>x[1]).join(', ')}"><i>${no(3)}</i><span>Tandatangan</span></span>
   <label class="lk ${kl(4)} ${n===3?'kini':''}" title="Muat naik jadual yang sudah ditandatangan (PDF atau JPG)"><i>${no(4)}</i><span>Muat naik</span><input type="file" id="jFail" ${row?'':'disabled'} accept=".pdf,.jpg,.jpeg,application/pdf,image/jpeg"></label>${f?'<button type="button" class="lks-l" data-lihat>Lihat</button>':''}
   ${neg?`<button type="button" id="jSah" class="lk ${kl(5)}" ${row?'':'disabled'}><i>5</i><span>Sahkan</span></button>`:`<button type="button" id="jHantar" class="lk ${kl(5)}" ${f?'':'disabled'} title="${f?'Hantar kepada Negeri untuk pengesahan':'Muat naik imbasan dahulu'}"><i>5</i><span>Hantar</span></button>`}</div>${f?'<button type="button" class="lks-m" data-lihat>Lihat imbasan</button>':''}`}
- else{if(f)a+='<button type="button" data-lihat>Lihat imbasan</button>';
+ else{/* Negeri, jadual unit lain yang belum disahkan: yang ditandatangani Pengarah ialah imbasan daerah (sudah bertandatangan), jadi butang Cetak sistem hanya muncul selepas disahkan */
+  const lain=neg&&!milik(kod),cImbas=lain&&s==='dihantar',kunci=lain&&s!=='disahkan';
+  if(f)a+=cImbas?'<button type="button" data-lihat data-cetak>Cetak imbasan jadual</button>':'<button type="button" data-lihat>Lihat imbasan</button>';
   if(neg&&s==='dihantar')a+='<input id="jKomen" placeholder="Komen (wajib jika kembalikan)"><button class="warn" id="jBalik">Kembalikan</button><button class="ok" id="jSah">Sahkan</button>';
   if(neg&&s==='disahkan')a+='<input id="jKomen" placeholder="Sebab buka semula"><button class="warn" id="jBalik">Buka semula</button>';
-  if(row)a+='<button id="jCetak">Cetak</button>'}
+  if(row&&!kunci)a+='<button id="jCetak">Cetak</button>'}
  $('jActs').innerHTML=a;
  // nota: hanya apabila ada sesuatu untuk diberitahu
  let n='';if(s==='dikembalikan'&&row.komen)n+=`<p class="note bad"><b>Komen Negeri:</b> ${esc(row.komen)}</p>`;
@@ -1230,7 +1239,7 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
  // acara
  const jj=$('jJana');if(jj)jj.onclick=()=>{const go=async()=>{/* BDR yang telah lepas bagi pegawai yang sudah keluar dikekalkan sebagai rekod */const lama=Object.fromEntries(tiadaDalam(peg,hidup).map(p=>[p.id,(row.bdr[p.id]||[]).filter(t=>t<ymd(today))]).filter(x=>x[1].length));J.row={...(row||{kod_unit:kod,bulan:b,status:'draf',komen:'',pegawai:null,fail_path:null,dihantar_pada:null}),bdr:{...jana(hidup,b),...lama},disahkan_pada:null};semakImbasan();if(await simpanJ())pop('ok','Jadual dijana','Semak jadual, kemudian cetak untuk ditandatangan.')};if(row&&Object.values(row.bdr).some(x=>x.length))confirm2(jj,'Klik lagi: tulis ganti',go);else go()};
  const jf=$('jFail');if(jf)jf.onchange=async()=>{const x=jf.files[0];if(!x)return;if(!/pdf|jpe?g/i.test(x.type+x.name)){toast('Hanya PDF atau JPG/JPEG.',1);return}try{toast('Memuat naik…');const p=await API.upload(kod,'jadual-'+b,x);J.row.fail_path=p;J.row.pegawai=petikPeg(peg);J.imbas={p,cap:capJ(peg,J.row)};J.gugur=false;J.imbasBaharu=true;if(await simpanJ())pop('up','Imbasan dimuat naik',neg?'Tekan Sahkan untuk mengesahkan jadual.':'Tekan Hantar untuk menghantar kepada Negeri.')}catch(e){toast('Gagal muat naik: '+e.message,1)}};
- $('jActs').querySelectorAll('[data-lihat]').forEach(x=>x.onclick=async()=>{bukaFail(await API.fileUrl(row.fail_path),row.fail_path)});
+ $('jActs').querySelectorAll('[data-lihat]').forEach(x=>x.onclick=async()=>{bukaFail(await API.fileUrl(row.fail_path),row.fail_path,'cetak' in x.dataset?`Imbasan Jadual HBH ${unitPdf(kod)} ${blnPdf(b)}`:'')});
  const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}if(amaran.length&&!justJ(peg,J.row)){toast('Isi justifikasi dahulu sebelum hantar.',1);const x=$('jJustT');if(x)x.focus();return}J.row.pegawai=petikPeg(peg);J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();if(await simpanJ())pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
  const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast(milik(kod)?'Betulkan isu pematuhan dahulu sebelum sahkan.':'Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}if(milik(kod)&&amaran.length&&!justJ(peg,J.row)){toast('Isi justifikasi dahulu sebelum sahkan.',1);const x=$('jJustT');if(x)x.focus();return}if(!J.row.pegawai||milik(kod))J.row.pegawai=petikPeg(peg);J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';if(await simpanJ())pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;if(await simpanJ())pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
@@ -1415,14 +1424,20 @@ function sheet(kod,g,rows,kunci){const U=UNITS.find(u=>u.kod===kod)||{},P=kunci|
 let ovUrl=null;
 function tutupOv(){$('ov').classList.add('hide');$('ov').innerHTML='';if(ovUrl){URL.revokeObjectURL(ovUrl);ovUrl=null}}
 /* imbasan: PDF dipaparkan terus dalam halaman; jika pelayar tidak boleh, beri pautan */
-async function bukaFail(url,path){const o=$('ov'),jauh=/^https?:/.test(url||''),pdf=/^data:application\/pdf/.test(url||'')||/\.pdf$/i.test(path||''),pautan=jauh?`<a href="${esc(url)}" target="_blank" rel="noopener">Buka dalam tab baharu</a>`:'';
- const papar=(body,lebar)=>{o.innerHTML=`<div class="ovbar ${lebar?'lebar':''}">${pautan}<button type="button" id="ovX">Tutup</button></div>${body}`;o.classList.remove('hide');$('ovX').onclick=tutupOv;$('ovX').focus()},nota=t=>papar(`<div class="lampA"><p>${t}</p></div>`);tutupOv();
+async function bukaFail(url,path,cetak){const o=$('ov'),jauh=/^https?:/.test(url||''),pdf=/^data:application\/pdf/.test(url||'')||/\.pdf$/i.test(path||''),pautan=jauh?`<a href="${esc(url)}" target="_blank" rel="noopener">Buka dalam tab baharu</a>`:'';
+ const papar=(body,lebar,cp)=>{o.innerHTML=`<div class="ovbar ${lebar?'lebar':''}">${pautan}${cp?'<button type="button" class="pri" id="ovP">Cetak imbasan</button>':''}<button type="button" id="ovX">Tutup</button></div>${body}`;o.classList.remove('hide');$('ovX').onclick=tutupOv;if(cp)$('ovP').onclick=cp;($('ovP')||$('ovX')).focus()},nota=t=>papar(`<div class="lampA"><p>${t}</p></div>`);tutupOv();
  if(!url){nota('Fail tidak tersedia. Dalam mod demo, fail melebihi 1.5 MB tidak disimpan.');return}
- if(!pdf){papar(`<div class="lampA"><img src="${esc(url)}" alt="Imbasan bertandatangan"></div>`);return}
+ if(!pdf){papar(`<div class="lampA"><img src="${esc(url)}" alt="Imbasan bertandatangan"></div>`,0,cetak?()=>cetakImej(url,cetak):null);return}
  if(DALAM_APP||navigator.pdfViewerEnabled===false){nota(jauh?'Peranti ini tidak dapat memaparkan PDF di sini. Tekan “Buka dalam tab baharu” di atas.':'Peranti ini tidak dapat memaparkan PDF.');return}
  papar('<div class="loading">Membuka PDF…</div>',1);
- try{const d=await(await fetch(url)).arrayBuffer();if(o.classList.contains('hide'))return;ovUrl=URL.createObjectURL(new Blob([d],{type:'application/pdf'}));papar(`<iframe class="ovpdf" src="${ovUrl}#view=FitH" title="Imbasan PDF"></iframe>`,1)}
+ try{const d=await(await fetch(url)).arrayBuffer();if(o.classList.contains('hide'))return;ovUrl=URL.createObjectURL(new Blob([d],{type:'application/pdf'}));papar(`<iframe class="ovpdf" src="${ovUrl}#view=FitH" title="Imbasan PDF"></iframe>`,1,cetak?()=>cetakPdf(o.querySelector('.ovpdf')):null)}
  catch(x){nota(jauh?'PDF tidak dapat dipaparkan di sini. Tekan “Buka dalam tab baharu” di atas.':'PDF tidak dapat dibaca.')}}
+/* cetak imbasan seperti yang dimuat naik: PDF melalui paparan PDF pelayar; JPG dalam bingkai tersembunyi, muat satu muka surat A4 */
+const cetakPdf=f=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Tekan ikon cetak pada paparan PDF.',1)}};
+function cetakImej(src,nama){const c=$('cImbas'),im=new Image();im.alt='';
+ im.onload=()=>{c.className=im.naturalWidth>=im.naturalHeight?'mL':'mP';c.replaceChildren(im);document.body.classList.add('pimg');tryPrint(nama);
+  const buang=()=>{document.body.classList.remove('pimg');c.replaceChildren()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
+ im.onerror=()=>toast('Imbasan tidak dapat dibaca.',1);im.src=src}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains('hide'))tutupOv()});
 
 /* ========== PEGAWAI ========== */
