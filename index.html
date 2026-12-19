@@ -1234,7 +1234,20 @@ function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelecto
  /* penuh lebar skrin: tulisan dibesarkan selagi petak hari masih selesa, baki ruang dibahagi sama rata antara hari */
  const ada=g.parentElement.clientWidth||Math.min(1322,innerWidth-28)-48;let ts,ns;for(ts of [1.2,1.15,1.1,1.05,1]){ns=Math.round(Math.min(310*ts,Math.max(120,padan2(14*ts,11.5*ts).biasa+27)));if(ns+(nh*36+46)*ts+2<=ada)break}
  set('--ts',ts);set('--nms',ns+'px');set('--twn',Math.round(ns+(nh*33+46)*ts+2)+'px');set('--tws',Math.round(ns+(nh*56+46)*ts+2)+'px');
+ muatCutiGrid(g);
 }
+/* Nama cuti umum (tulisan menegak dalam lajur bergabung): cari saiz tulisan terbesar, dari fs turun ke min, yang muat dalam petak
+   selebar w dan setinggi h. Pulangkan null jika tidak muat walaupun pada saiz min. */
+function saizMuat(s,{fam,wt=600,fs,min,w,h,lh=1.15}){const cx=saizMuat.cx||(saizMuat.cx=document.createElement('canvas').getContext('2d')),kata=String(s||'').split(/\s+/).filter(Boolean);
+ for(let f=fs;f>=min-.001;f-=.25){cx.font=`${wt} ${f}px ${fam}`;const lb=t=>cx.measureText(t).width;if(kata.some(k=>lb(k)>h))continue;
+  let n=1,cur='';for(const k of kata){const t=cur?cur+' '+k:k;if(cur&&lb(t)>h){n++;cur=k}else cur=t}if(n*f*lh<=w)return Math.round(f*100)/100}
+ return null}
+/* grid skrin: nama cuti yang panjang dikecilkan secara automatik; jika masih tidak muat (unit 1 pegawai), baris ditinggikan sedikit */
+function muatCutiGrid(g){const sp=[...g.querySelectorAll('td.cutik span')];if(!sp.length)return;let rh=parseFloat(g.style.getPropertyValue('--rh'))||35;
+ for(let k=0;k<12;k++){let semua=true;
+  for(const s of sp){s.style.fontSize='';const w=s.parentElement.clientWidth-4;if(w<=0)return;const cs=getComputedStyle(s),fs=parseFloat(cs.fontSize),min=Math.min(fs,8.5),
+   f=saizMuat(s.textContent,{fam:cs.fontFamily,wt:cs.fontWeight,fs,min,w,h:parseFloat(cs.maxHeight)-2});if(!f)semua=false;if(f!==fs)s.style.fontSize=(f||min)+'px'}
+  if(semua||rh>=90)break;rh+=5;g.style.setProperty('--rh',rh+'px')}}
 /* Kertas jadual: semua ukuran dikira dahulu (piksel bulat), kemudian petak dan garis diletakkan mengikut ukuran itu.
    Cetakan A4 melintang dan paparan pop timbul memakai lukisan yang sama, cuma saiz tulisan (kp) berbeza. */
 function htmlKertas(K,{skala,lebarMax,tinggi,lapang}){const N=K.N.length,nh=K.hari.length;if(!N)return'';const fam=getComputedStyle(document.body).fontFamily,cx=document.createElement('canvas').getContext('2d');
@@ -1242,12 +1255,15 @@ function htmlKertas(K,{skala,lebarMax,tinggi,lapang}){const N=K.N.length,nh=K.ha
  const cuba=(kp,penuh,lp)=>{const a=8*kp,c=6.5*kp,x=K.N.map(y=>Math.max(lebar(y.n,`600 ${a}px ${fam}`),lebar(y.k,`400 ${c}px ${fam}`))).sort((p,q)=>p-q),m=x[N-1],b=Math.max(x[Math.min(N-1,Math.floor(N*.75))],m/1.75);
   const hw=Math.round(22*kp),bl=Math.round(18*kp),bw0=Math.round(lebar('Catatan',`600 ${a}px ${fam}`)+10*kp),nw=Math.floor(Math.min(lebarMax-nh*hw-bw0-bl,Math.max(90,(penuh||m-b<a*1.8?m:b)*1.02+14))),bw=Math.max(bw0,Math.min(Math.round(90*kp),Math.floor(lebarMax-bl-nw-nh*hw)));
   let H=Math.max(...K.N.map(y=>baris(y.n,`600 ${a}px ${fam}`,nw-11)*a*1.25+(y.k?baris(y.k,`400 ${c}px ${fam}`,nw-11)*c*1.3:0)))+lp;if(K.hari.some(d=>d.c))H=Math.max(H,Math.min(34,118*kp/N));
+  /* nama cuti mesti muat sekurang-kurangnya pada saiz tulisan terkecil; jika tidak (unit 1 pegawai), baris ditinggikan */
+  const cq=[...new Set(K.hari.map(d=>d.c).filter(Boolean))],qm=5.5*kp;while(cq.length&&H<60*kp&&!cq.every(c=>saizMuat(c,{fam,fs:qm,min:qm,w:hw-4,h:N*H-6})))H++;
   H=Math.ceil(H);const h1=Math.ceil(16*kp),h2=Math.ceil(24*kp);return{kp,hw,bw,bl,nw,H,h1,h2,W:bl+nw+nh*hw+bw,T:h1+h2+N*H}};
  let u;for(const kp of skala){u=cuba(kp,false,lapang);if(u.T>tinggi){const v=cuba(kp,true,lapang);if(v.H<u.H&&v.W<=lebarMax)u=v}if(u.T>tinggi&&kp===skala[skala.length-1])u=cuba(kp,true,Math.min(3,lapang));if(u.T<=tinggi&&u.W<=lebarMax)break}
  const{hw,bl,nw,H,h1,h2,W,T}=u,hd=h1+h2,X=i=>bl+nw+i*hw,el=(c,kol,bar,isi)=>`<div class="${c}" style="grid-area:${bar[0]}/${kol[0]}/${bar[1]}/${kol[1]}">${isi}</div>`;
  let p=el('h',[1,2],[1,3],'Bil')+el('h',[2,3],[1,3],'Nama'),k=0;K.minggu.forEach((w,i)=>{p+=el('h',[k+3,k+3+w.length],[1,2],`Minggu ${i+1}`);k+=w.length});p+=el('h',[nh+3,nh+4],[1,3],'Catatan');
  K.hari.forEach((d,i)=>{p+=el('h d',[i+3,i+4],[2,3],`${d.h}<b>${d.n}</b>`)});
- K.hari.forEach((d,i)=>{if(d.c)p+=el('q',[i+3,i+4],[3,N+3],`<span>${esc(d.c)}</span>`)});
+ /* nama cuti umum: saiz tulisan dikecilkan secara automatik jika nama terlalu panjang untuk petak */
+ K.hari.forEach((d,i)=>{if(d.c){const f=saizMuat(d.c,{fam,fs:7.5*u.kp,min:5.5*u.kp,w:hw-4,h:N*H-6})||5.5*u.kp;p+=el('q',[i+3,i+4],[3,N+3],`<span style="font-size:${f}px">${esc(d.c)}</span>`)}});
  K.N.forEach((y,r)=>{const bar=[r+3,r+4];p+=el('bl',[1,2],bar,r+1)+el('n',[2,3],bar,`<span>${esc(y.n)}</span>${y.k?`<small>${esc(y.k)}</small>`:''}`);K.hari.forEach((d,i)=>{if(!d.c&&y.s.has(d.t))p+=el('v',[i+3,i+4],bar,TICK)})});
  const gx=(y,a,b)=>`<i class="gx" style="top:${y}px;left:${a}px;--l:${b-a}"></i>`,gy=(x,a,b)=>`<i class="gy" style="left:${x}px;top:${a}px;--l:${b-a}"></i>`;
  let l=gx(0,0,W)+gx(h1,bl+nw,X(nh))+gx(hd,0,W)+gx(T,0,W);
