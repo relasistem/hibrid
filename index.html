@@ -529,21 +529,21 @@ button.c{box-shadow:none!important;transform:none!important}button.c:hover{backg
 .su-pra{overflow:hidden;border-radius:6px;box-shadow:0 8px 28px #0003;background:#fff;margin-top:10px}
 .su-pra>.sa4{transform-origin:0 0}
 
-/* surat A4: ukuran dalam mm, sama pada skrin (pratonton) dan cetakan */
+/* surat A4: ukuran dalam mm, sama pada skrin (pratonton) dan cetakan. Margin 25.4 mm (A4 biasa) di setiap sisi */
 .sa4{position:relative;width:210mm;height:297mm;background:#fff;color:#000;overflow:hidden;color-scheme:light;text-align:left;
  font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:11.2pt;line-height:4.65mm;letter-spacing:0}
 .sa4 *{font-family:inherit;color:#000}
 .sa4 p{margin:0}.sa4 b,.sa4 .b{font-weight:700}
 .sa4 table{border-collapse:collapse;width:auto;margin:0;background:none}
 .sa4 td{padding:0;border:0;background:none;vertical-align:top;white-space:nowrap;font-size:inherit;line-height:inherit;text-align:left}
-.sa4 .s-logo{position:absolute;left:25mm;top:5.1mm;height:24.6mm;width:auto;max-width:none}
-.sa4 .s-kop{position:absolute;left:54.6mm;top:4.64mm;font-size:10.4pt;line-height:4.17mm;white-space:nowrap}
+.sa4 .s-logo{position:absolute;left:25.4mm;top:25.86mm;height:24.6mm;width:auto;max-width:none}
+.sa4 .s-kop{position:absolute;left:55mm;top:25.4mm;font-size:10.4pt;line-height:4.17mm;white-space:nowrap}
 .sa4 .s-kop b{font-size:10.5pt}
-.sa4 .s-tel{position:absolute;right:25mm;top:22.78mm;font-size:7.4pt;line-height:3.1mm}
+.sa4 .s-tel{position:absolute;right:25.4mm;top:43.54mm;font-size:7.4pt;line-height:3.1mm}
 .sa4 .s-tel td.l{width:15.9mm}
-.sa4 .s-gr{position:absolute;left:25mm;right:25mm;background:#000}
-.sa4 .s-gr.a{top:34.5mm;height:.75mm}.sa4 .s-gr.b{top:265mm;height:.6mm}
-.sa4 .s-isi{position:absolute;left:25mm;right:25mm;top:37.88mm;text-align:justify}
+.sa4 .s-gr{position:absolute;left:25.4mm;right:25.4mm;background:#000}
+.sa4 .s-gr.a{top:55.26mm;height:.75mm}.sa4 .s-gr.b{top:271.3mm;height:.6mm}
+.sa4 .s-isi{position:absolute;left:25.4mm;right:25.4mm;top:58.64mm;text-align:justify}
 .sa4 .s-ruj{margin-left:84.9mm;line-height:4.85mm}
 .sa4 .s-ruj td.l{width:24.1mm}
 .sa4 .s-kos{display:inline-block}
@@ -1476,9 +1476,9 @@ function docxSurat(d){
   const dv=new DataView(logo.buffer),lw=dv.getUint32(16),lh=dv.getUint32(20),cy=885600,cx=Math.round(cy*lw/lh);/* tinggi 24.6 mm */
   gambar=`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Logo RELA"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
  /* kepala surat: jadual tanpa garisan. Baris 1: logo + 4 baris teks; baris 2: 3 baris alamat + Telefon/Portal di kanan */
- const c1=1678,c2=5182,c3=2211,kop=o=>({tepat:1,ln:236,...o});
+ const c1=1678,c2=5137,c3=2211,kop=o=>({tepat:1,ln:236,...o});
  const tc=(w,isi,o='')=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o}</w:tcPr>${isi}</w:tc>`;
- const kepala=`<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c3}"/></w:tblGrid>
+ const kepala=`<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c3}"/></w:tblGrid>
 <w:tr>${tc(c1,p(gambar,{sb:28}),'<w:vMerge w:val="restart"/>')}${tc(c2+c3,p(r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1,sz:21}),kop())+p(r('KEMENTERIAN DALAM NEGERI',{b:1,sz:21}),kop())+p(r('Tingkat 8, Menara Pertubuhan Peladang Negeri Selangor',{sz:21}),kop())+p(r('Pusat Dagangan UMNO Shah Alam',{sz:21}),kop()),'<w:gridSpan w:val="2"/>')}</w:tr>
 <w:tr>${tc(c1,p(''),'<w:vMerge/>')}${tc(c2,p(r('Lot 8, Persiaran Damai, Seksyen 11',{sz:21}),kop())+p(r('40000 Shah Alam, Selangor',{sz:21}),kop())+p(r('MALAYSIA',{sz:21}),kop()))}${tc(c3,p(r('Telefon',{sz:15})+TAB+r(': 03-55104472',{sz:15}),kop({tabs:[901]}))+p(r('Portal Rasmi',{sz:15})+TAB+r(': www.rela.gov.my',{sz:15}),kop({tabs:[901]})))}</w:tr></w:tbl>`;
  const garis=p('',{tepat:1,ln:60,bdr:'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="0" w:color="000000"/></w:pBdr>'});
@@ -1499,15 +1499,15 @@ function docxSurat(d){
   p(r('\u201CMALAYSIA MADANI\u201D',{b:1}),{sb:332}),
   p(r('\u201CBERKHIDMAT UNTUK NEGARA\u201D',{b:1}),{sb:479}),
   p(r('Saya yang menjalankan amanah,'),{sb:184}),
-  p(r(`(${d.surat_nama||'                                        '})`,{b:1}),{...ttd,sb:757}),
+  p(r(`(${d.surat_nama||'                                        '})`,{b:1}),{...ttd,sb:984}),
   p(r(d.surat_jawatan),ttd),p(r('Jabatan Sukarelawan Malaysia (RELA)'),ttd),p(r('Kementerian Dalam Negeri'),ttd),
   p(r('No. Telefon')+TAB+r(': '+d.surat_telefon),{...ttd,tabs:[1332]}),
   p(r('e-mel')+TAB+r(': '+d.surat_emel),{...ttd,tabs:[1332]})].join('');
  const dok=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${badan}<w:sectPr><w:footerReference w:type="default" r:id="rIdKaki"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="283" w:right="1417" w:bottom="1984" w:left="1417" w:header="283" w:footer="1531" w:gutter="0"/></w:sectPr></w:body></w:document>`;
- /* garis bawah halaman: pengaki dengan garis atas, kira-kira 265 mm dari atas */
+<w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${badan}<w:sectPr><w:footerReference w:type="default" r:id="rIdKaki"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="1417" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ /* garis bawah halaman: pengaki nipis dengan garis atas, pada margin bawah (25.4 mm dari bawah) */
  const kaki=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:ftr ${W}><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="14" w:space="1" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0"/></w:pPr></w:p></w:ftr>`;
+<w:ftr ${W}><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="14" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p></w:ftr>`;
  const gaya=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ms-MY" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
  const tetap=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
