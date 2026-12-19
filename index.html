@@ -386,7 +386,7 @@ button.c{box-shadow:none!important;transform:none!important}button.c:hover{backg
 @media(min-width:761px){.jacts .lks-m{display:none}}
 /* kertas: rupa jadual bercetak. Digunakan untuk cetakan/PDF dan untuk pop timbul Pemantauan */
 .kts{width:calc(var(--W)*1px + 1px);margin:0 auto;color:#000;color-scheme:light}
-.kts-t{text-align:center;font:calc(11px + 1px*var(--kp)) Arial,sans-serif}.kts-t h2{font:700 calc(13px + 2px*var(--kp))/1.25 Arial,sans-serif;margin:0 0 3px;color:#000}
+.kts-t{text-align:center;font:calc(11px + 1px*var(--kp)) Arial,sans-serif}.kts-t h2{font:700 calc(13px + 2px*var(--kp))/1.25 Arial,sans-serif;margin:0 0 3px;color:#000}.kts-t>div{font:700 calc(13px + 2px*var(--kp))/1.25 Arial,sans-serif;color:#000}
 .kt{position:relative;display:grid;height:calc(var(--Hj)*1px + 1px);font-size:calc(8px*var(--kp));line-height:1.25}
 .kt>div{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;padding-left:1px;padding-top:1px;text-align:center}
 .kt .h{background:#ececec;font-weight:600}.kt .h b{font-weight:700;font-size:calc(8.5px*var(--kp))}.kt .j{font-weight:700;font-size:calc(8.5px*var(--kp))}
@@ -536,7 +536,8 @@ button.c{box-shadow:none!important;transform:none!important}button.c:hover{backg
 .sa4 p{margin:0}.sa4 b,.sa4 .b{font-weight:700}
 .sa4 table{border-collapse:collapse;width:auto;margin:0;background:none}
 .sa4 td{padding:0;border:0;background:none;vertical-align:top;white-space:nowrap;font-size:inherit;line-height:inherit;text-align:left}
-.sa4 .s-logo{position:absolute;left:25.4mm;top:25.86mm;height:24.6mm;width:auto;max-width:none}
+/* logo di tengah lajur kiri (25.4 mm hingga 55 mm), sama seperti sel logo dalam fail Word */
+.sa4 .s-logo{position:absolute;left:25.4mm;top:25.86mm;width:29.6mm;height:24.6mm;max-width:none;object-fit:contain;object-position:center}
 .sa4 .s-kop{position:absolute;left:55mm;top:25.4mm;font-size:10.4pt;line-height:4.17mm;white-space:nowrap}
 .sa4 .s-kop b{font-size:10.5pt}
 .sa4 .s-tel{position:absolute;right:25.4mm;top:43.54mm;font-size:7.4pt;line-height:3.1mm}
@@ -1158,7 +1159,7 @@ const kCetak=()=>`hbh2_cetak_${J.kod}_${J.b}`;
 const sudahCetak=c=>{try{return localStorage.getItem(kCetak())===c}catch(e){return false}};
 const jEdit=()=>{if(!J.row||semakSahaja(J.kod))return false;const s=J.row.status;return isNeg()?s!=='disahkan':(s==='draf'||s==='dikembalikan')};
 const TICK='<svg class="tkb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.8l5.2 5.2L20 6.8"/></svg>';
-const ktsJadual=(kod,b,peg,bdr,tt)=>({tajuk:`JADUAL HARI BEKERJA HIBRID (HBH) · ${bln(b).toUpperCase()}`,unit:unitNama(kod),N:peg.map(p=>({n:p.nama,k:(p.jawatan||'')+(p.status==='kecuali'?' · Dikecualikan HBH':''),s:new Set(bdr[p.id]||[])})),
+const ktsJadual=(kod,b,peg,bdr,tt)=>({tajuk:`JADUAL PENGGILIRAN HBH BAGI BULAN ${BLN[+b.slice(5,7)-1].toUpperCase()} TAHUN ${b.slice(0,4)}`,unit:`BAHAGIAN / UNIT / NEGERI / DAERAH / PUSAT LATIHAN : ${kod==='NEGERI'?'IPRN SELANGOR':unitPendek(kod)}`,N:peg.map(p=>({n:p.nama,k:(p.jawatan||'')+(p.status==='kecuali'?' · Dikecualikan HBH':''),s:new Set(bdr[p.id]||[])})),
  minggu:kumpulanMinggu(b).map(w=>w.d),hari:hariBulan(b).map(d=>({t:ymd(d),h:HARI[d.getDay()].slice(0,3),n:d.getDate(),c:CM[ymd(d)]||''})),tt});
 const ttdJadual=(kod,s)=>{if(s==='disahkan')return'';const U=UNITS.find(u=>u.kod===kod)||{},sg=SIGS(kod);return`<div class="sigs${sg.length===2?' dua':sg.length===3?' tiga':''}" style="--n:${sg.length}">`+sg.map(([r,l])=>`<div>${l}:<br><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p style="margin:0"><b>(${U['jad_'+r+'_nama']?esc(U['jad_'+r+'_nama']):'&nbsp;'.repeat(50)})</b></p></div><p style="margin:0">${esc(U['jad_'+r+'_jawatan']||'')}</p><p style="margin:4px 0 0">Tarikh: ....................</p></div></div>`).join('')+'</div>'};
 function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=hariBulan(b),bdr=row?row.bdr:{},s=row?row.status:null,ed=jEdit();
@@ -1479,7 +1480,7 @@ function docxSurat(d){
  const c1=1678,c2=5137,c3=2211,kop=o=>({tepat:1,ln:236,...o});
  const tc=(w,isi,o='')=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o}</w:tcPr>${isi}</w:tc>`;
  const kepala=`<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c3}"/></w:tblGrid>
-<w:tr>${tc(c1,p(gambar,{sb:28}),'<w:vMerge w:val="restart"/>')}${tc(c2+c3,p(r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1,sz:21}),kop())+p(r('KEMENTERIAN DALAM NEGERI',{b:1,sz:21}),kop())+p(r('Tingkat 8, Menara Pertubuhan Peladang Negeri Selangor',{sz:21}),kop())+p(r('Pusat Dagangan UMNO Shah Alam',{sz:21}),kop()),'<w:gridSpan w:val="2"/>')}</w:tr>
+<w:tr>${tc(c1,p(gambar,{sb:28,jc:'center'}),'<w:vMerge w:val="restart"/>')}${tc(c2+c3,p(r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1,sz:21}),kop())+p(r('KEMENTERIAN DALAM NEGERI',{b:1,sz:21}),kop())+p(r('Tingkat 8, Menara Pertubuhan Peladang Negeri Selangor',{sz:21}),kop())+p(r('Pusat Dagangan UMNO Shah Alam',{sz:21}),kop()),'<w:gridSpan w:val="2"/>')}</w:tr>
 <w:tr>${tc(c1,p(''),'<w:vMerge/>')}${tc(c2,p(r('Lot 8, Persiaran Damai, Seksyen 11',{sz:21}),kop())+p(r('40000 Shah Alam, Selangor',{sz:21}),kop())+p(r('MALAYSIA',{sz:21}),kop()))}${tc(c3,p(r('Telefon',{sz:15})+TAB+r(': 03-55104472',{sz:15}),kop({tabs:[901]}))+p(r('Portal Rasmi',{sz:15})+TAB+r(': www.rela.gov.my',{sz:15}),kop({tabs:[901]})))}</w:tr></w:tbl>`;
  const garis=p('',{tepat:1,ln:60,bdr:'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="0" w:color="000000"/></w:pBdr>'});
  const ruj={ind:4813,tabs:[6180],ln:276},J={jc:'both'},ttd={ln:276};
