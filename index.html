@@ -189,7 +189,7 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 .c.X{background:transparent}
 .c.err{outline:2px dashed var(--red);outline-offset:-2px}
 .c.amb,.jm-d.amb{outline:2px dashed var(--amb);outline-offset:-2px}
-#cImbas{display:none}
+#cImbas{display:none}.lampA.imbasPdf{width:min(1100px,100%);max-width:none;padding:12px}.lampA.imbasPdf img{display:block;width:100%;margin:0 auto}.lampA.imbasPdf img+img{margin-top:12px;border-top:1px solid #ccc;padding-top:12px}
 .note.amb{background:light-dark(#ffe6ad,#3a2a0c);box-shadow:inset 4px 0 0 var(--amb)}.jst-s{margin:6px 0 0;white-space:pre-line}
 .st.amaran{background:#ffb02026;color:light-dark(#694300,#ffcf70);box-shadow:inset 0 0 0 1px #ffb02080;white-space:normal}
 #jJust{width:min(100%,var(--tws,100%));margin:14px auto 0}#jJust:empty{display:none}.jjust textarea{min-height:64px;resize:vertical;font-size:14.5px;line-height:1.5}.jjust small{font-size:12.5px}
@@ -712,8 +712,8 @@ button.ni.ok{background:none;color:var(--ink)}button.ni.ok.baru{background:light
   .lt::before,.lt th::before,.lt td::before,#lKertas .ln{transform:scaleY(.78)}.lt::after,.lt th::after,.lt td::after{transform:scaleX(.78)}.lt::after,.lt th::after,.lt td::after{bottom:.6px}.lt::before,.lt th::before,.lt td::before{right:.6px}
   body.pj .view:not(#v-bulan){display:none!important}
   /* cetak imbasan JPG: hanya gambar imbasan, sebesar yang muat dalam A4 */
-  body.pimg>*:not(#cImbas){display:none!important}body.pimg #cImbas{display:block!important}#cImbas.mL{page:imbasL}#cImbas.mP{page:imbasP}
-  #cImbas img{display:block;margin:0 auto;object-fit:contain}#cImbas.mL img{width:281mm;height:193mm}#cImbas.mP img{width:194mm;height:280mm}
+  body.pimg>*:not(#cImbas){display:none!important}body.pimg #cImbas{display:block!important}
+  #cImbas img{display:block;margin:0 auto;object-fit:contain;break-after:page}#cImbas img:last-child{break-after:auto}#cImbas .mL{page:imbasL;width:281mm;height:193mm}#cImbas .mP{page:imbasP;width:194mm;height:280mm}
   #v-bulan{page:landskap;padding:0;max-width:none}
   :root{color-scheme:light!important}
   #v-bulan .gwrap,#v-bulan .legend,#v-bulan .jmob{display:none!important}
@@ -1421,23 +1421,35 @@ function sheet(kod,g,rows,kunci){const U=UNITS.find(u=>u.kod===kod)||{},P=kunci|
  <p>TARIKH : <b>${tkh(a)} HINGGA ${tkh(b)}</b></p><p>BAHAGIAN/ PRN/ PRD : <b>${esc(U.nama||'')}</b></p>
  <div class="lt"><table><thead><tr><th>HARI (TARIKH)</th><th>PENGISIAN PERJAWATAN (TERMASUK MYSTEP)</th><th>JUMLAH KEHADIRAN</th><th>PERATUS KEHADIRAN</th></tr></thead><tbody>${tr}</tbody></table></div>
  <div class="sah"><p>DISAHKAN OLEH:</p><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p><b>(${P.nama?esc(P.nama):'&nbsp;'.repeat(60)})</b></p></div><p>${esc(P.jawatan||'')}</p></div></div></article>`}
-let ovUrl=null;
-function tutupOv(){$('ov').classList.add('hide');$('ov').innerHTML='';if(ovUrl){URL.revokeObjectURL(ovUrl);ovUrl=null}}
+let ovUrl=null,ovImej=null;
+function tutupOv(){$('ov').classList.add('hide');$('ov').innerHTML='';if(ovUrl){URL.revokeObjectURL(ovUrl);ovUrl=null}if(ovImej){ovImej.forEach(u=>URL.revokeObjectURL(u));ovImej=null}}
 /* imbasan: PDF dipaparkan terus dalam halaman; jika pelayar tidak boleh, beri pautan */
 async function bukaFail(url,path,cetak){const o=$('ov'),jauh=/^https?:/.test(url||''),pdf=/^data:application\/pdf/.test(url||'')||/\.pdf$/i.test(path||''),pautan=jauh?`<a href="${esc(url)}" target="_blank" rel="noopener">Buka dalam tab baharu</a>`:'';
  const papar=(body,lebar,cp)=>{o.innerHTML=`<div class="ovbar ${lebar?'lebar':''}">${pautan}${cp?'<button type="button" class="pri" id="ovP">Cetak imbasan</button>':''}<button type="button" id="ovX">Tutup</button></div>${body}`;o.classList.remove('hide');$('ovX').onclick=tutupOv;if(cp)$('ovP').onclick=cp;($('ovP')||$('ovX')).focus()},nota=t=>papar(`<div class="lampA"><p>${t}</p></div>`);tutupOv();
  if(!url){nota('Fail tidak tersedia. Dalam mod demo, fail melebihi 1.5 MB tidak disimpan.');return}
- if(!pdf){papar(`<div class="lampA"><img src="${esc(url)}" alt="Imbasan bertandatangan"></div>`,0,cetak?()=>cetakImej(url,cetak):null);return}
- if(DALAM_APP||navigator.pdfViewerEnabled===false){nota(jauh?'Peranti ini tidak dapat memaparkan PDF di sini. Tekan “Buka dalam tab baharu” di atas.':'Peranti ini tidak dapat memaparkan PDF.');return}
+ if(!pdf){papar(`<div class="lampA"><img src="${esc(url)}" alt="Imbasan bertandatangan"></div>`,0,cetak?()=>cetakImej([url],cetak):null);return}
+ /* paparan PDF pelayar hanya untuk "Lihat"; untuk cetak, atau jika pelayar tidak memaparkan PDF, setiap halaman dilukis sebagai gambar */
+ const asli=!cetak&&!DALAM_APP&&navigator.pdfViewerEnabled!==false;
  papar('<div class="loading">Membuka PDF…</div>',1);
- try{const d=await(await fetch(url)).arrayBuffer();if(o.classList.contains('hide'))return;ovUrl=URL.createObjectURL(new Blob([d],{type:'application/pdf'}));papar(`<iframe class="ovpdf" src="${ovUrl}#view=FitH" title="Imbasan PDF"></iframe>`,1,cetak?()=>cetakPdf(o.querySelector('.ovpdf')):null)}
+ try{const d=await(await fetch(url)).arrayBuffer();if(o.classList.contains('hide'))return;
+  if(asli){ovUrl=URL.createObjectURL(new Blob([d],{type:'application/pdf'}));papar(`<iframe class="ovpdf" src="${ovUrl}#view=FitH" title="Imbasan PDF"></iframe>`,1);return}
+  const hs=await halamanPdf(d);if(o.classList.contains('hide')){hs.forEach(u=>URL.revokeObjectURL(u));return}ovImej=hs;
+  papar(`<div class="lampA imbasPdf">${hs.map((h,i)=>`<img src="${h}" alt="Imbasan halaman ${i+1}">`).join('')}</div>`,1,cetak?()=>cetakImej(hs,cetak):null)}
  catch(x){nota(jauh?'PDF tidak dapat dipaparkan di sini. Tekan “Buka dalam tab baharu” di atas.':'PDF tidak dapat dibaca.')}}
-/* cetak imbasan seperti yang dimuat naik: PDF melalui paparan PDF pelayar; JPG dalam bingkai tersembunyi, muat satu muka surat A4 */
-const cetakPdf=f=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('Tekan ikon cetak pada paparan PDF.',1)}};
-function cetakImej(src,nama){const c=$('cImbas'),im=new Image();im.alt='';
- im.onload=()=>{c.className=im.naturalWidth>=im.naturalHeight?'mL':'mP';c.replaceChildren(im);document.body.classList.add('pimg');tryPrint(nama);
-  const buang=()=>{document.body.classList.remove('pimg');c.replaceChildren()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
- im.onerror=()=>toast('Imbasan tidak dapat dibaca.',1);im.src=src}
+/* PDF.js dimuatkan dari CDN hanya apabila diperlukan */
+let PDFJS=null;
+async function pdfjs(){if(PDFJS)return PDFJS;const b='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/',m=await import(b+'pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=b+'pdf.worker.min.mjs';return PDFJS=m}
+/* setiap halaman PDF dilukis sebagai gambar (lebih kurang 200 dpi pada A4), had 20 halaman */
+async function halamanPdf(data){const lib=await pdfjs(),doc=await lib.getDocument({data,isEvalSupported:false}).promise,out=[];
+ try{for(let i=1;i<=Math.min(doc.numPages,20);i++){const pg=await doc.getPage(i),v1=pg.getViewport({scale:1}),vp=pg.getViewport({scale:Math.min(3,2400/Math.max(v1.width,v1.height))}),cv=document.createElement('canvas');
+  cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:vp}).promise;
+  out.push(await new Promise((ok,no)=>cv.toBlob(b=>b?ok(URL.createObjectURL(b)):no(new Error('halaman')),'image/jpeg',.92)));cv.width=cv.height=0}}
+ catch(x){out.forEach(u=>URL.revokeObjectURL(u));throw x}finally{doc.destroy()}return out}
+/* cetak imbasan (JPG, atau halaman PDF yang sudah dilukis) melalui halaman ini sendiri: setiap gambar satu muka surat A4, ikut orientasi gambar */
+function cetakImej(srcs,nama){const c=$('cImbas');
+ Promise.all(srcs.map(s=>new Promise((ok,no)=>{const im=new Image();im.alt='';im.onload=()=>{im.className=im.naturalWidth>=im.naturalHeight?'mL':'mP';ok(im)};im.onerror=no;im.src=s}))).then(ims=>{
+  c.replaceChildren(...ims);document.body.classList.add('pimg');tryPrint(nama);
+  const buang=()=>{document.body.classList.remove('pimg');c.replaceChildren()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)}).catch(()=>toast('Imbasan tidak dapat dibaca.',1))}
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains('hide'))tutupOv()});
 
 /* ========== PEGAWAI ========== */
