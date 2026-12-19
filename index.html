@@ -188,6 +188,11 @@ button.c:hover{box-shadow:0 0 0 2px var(--cy)}
 .c.CU{background:repeating-linear-gradient(135deg,light-dark(#dfe5f7,#1c2647) 0 5px,transparent 5px 10px);color:var(--mute)}
 .c.X{background:transparent}
 .c.err{outline:2px dashed var(--red);outline-offset:-2px}
+.c.amb,.jm-d.amb{outline:2px dashed var(--amb);outline-offset:-2px}
+.note.amb{background:light-dark(#ffe6ad,#3a2a0c);box-shadow:inset 4px 0 0 var(--amb)}.jst-s{margin:6px 0 0;white-space:pre-line}
+.st.amaran{background:#ffb02026;color:light-dark(#694300,#ffcf70);box-shadow:inset 0 0 0 1px #ffb02080;white-space:normal}
+#jJust{width:min(100%,var(--tws,100%));margin:14px auto 0}#jJust:empty{display:none}.jjust textarea{min-height:64px;resize:vertical;font-size:14.5px;line-height:1.5}.jjust small{font-size:12.5px}
+.jst{margin-top:14px;font-size:12px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;break-inside:avoid}
 .grid tfoot td{padding:6px 2px;font-weight:600;font-size:12px;background:var(--panel)}
 .legend{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0;font-size:13px}
 .legend i{display:inline-block;width:20px;height:14px;vertical-align:-2px;margin-right:6px;border-radius:4px}
@@ -412,6 +417,7 @@ button.c{box-shadow:none!important;transform:none!important}button.c:hover{backg
   <div id="jNotes" class="noprint"></div>
   <div class="gwrap"><table class="grid" id="jGrid"></table></div><div id="jMob" class="jmob"></div>
   <div class="legend"><span><svg class="tkb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.8l5.2 5.2L20 6.8"/></svg>BDR: Bekerja dari rumah</span><span id="jHint"></span></div>
+  <div id="jJust" class="noprint"></div>
   <div id="jTtd" class="noprint"></div>
   <div id="jLayar" class="noprint"></div>
   <div class="ponly" id="jKertas"></div>
@@ -868,20 +874,21 @@ function notaPegawai(hidup,row,b){if(!row||!row.pegawai||row.status==='draf'||b<
  if(!dikunci(row)){const k=tiadaDalam(pegJadual(hidup,row),hidup);return k.length?`<p class="note small">${namaPeg(k)} telah keluar dari unit, tetapi masih ada BDR dalam jadual ini. Nama akan hilang jika semua BDR dibuang.</p>`:''}
  const k=tiadaDalam(row.pegawai,hidup).filter(layak),n=tiadaDalam(hidup,row.pegawai).filter(layak),s=row.status;
  return(n.length?`<p class="note small">${namaPeg(n)} didaftarkan selepas jadual ini ${s}, jadi tidak termasuk dalam jadual ini.${s==='disahkan'?' Jika perlu dimasukkan, Negeri boleh buka semula jadual.':''}</p>`:'')+(k.length?`<p class="note small">${namaPeg(k)} telah keluar dari unit. Nama kekal kerana jadual ini sudah ${s}.</p>`:'')}
-function semak(peg,bdr){const out=[],bad=new Set();peg.forEach(p=>{const L_=(bdr[p.id]||[]).slice().sort();const byW={};
+function semak(peg,bdr){const out=[],bad=new Set(),amaran=[],lemah=new Set();peg.forEach(p=>{const L_=(bdr[p.id]||[]).slice().sort();const byW={};
  L_.forEach(t=>{const d=pd(t);if(p.status!=='layak'){out.push(`${p.nama}: dikecualikan HBH tetapi ada BDR pada ${dmy(t)}`);bad.add(p.id+t)}
   if(!FLEX.includes(d.getDay())){out.push(`${p.nama}: BDR pada ${HARI[d.getDay()]} ${dmy(t)}. BDR hanya pada Selasa dan Khamis`);bad.add(p.id+t)}
   if(CM[t]){out.push(`${p.nama}: BDR pada cuti umum ${dmy(t)}`);bad.add(p.id+t)}
   const k=ymd(weekStart(d));(byW[k]=byW[k]||[]).push(t)});
- Object.entries(byW).forEach(([k,ts])=>{if(ts.length>2){out.push(`${p.nama}: ${ts.length} hari BDR dalam minggu ${dmy(k)} (maksimum 2)`);ts.forEach(t=>bad.add(p.id+t))}const nx=ymd(addD(pd(k),7));if(byW[nx]){out.push(`${p.nama}: BDR dua minggu berturut-turut (${dmy(k)} dan ${dmy(nx)}). BDR mesti berselang minggu`);byW[nx].forEach(t=>bad.add(p.id+t))}})});
- return{out,bad}}
+ Object.entries(byW).forEach(([k,ts])=>{if(ts.length>2){out.push(`${p.nama}: ${ts.length} hari BDR dalam minggu ${dmy(k)} (maksimum 2)`);ts.forEach(t=>bad.add(p.id+t))}const nx=ymd(addD(pd(k),7));if(byW[nx]){amaran.push(`${p.nama}: BDR dua minggu berturut-turut (${dmy(k)} dan ${dmy(nx)}). BDR mesti berselang minggu`);byW[nx].forEach(t=>lemah.add(p.id+t))}})});
+ /* berselang minggu ialah peraturan KJ: jadual masih boleh dihantar dengan justifikasi, dan Negeri/Pengarah yang memutuskan */
+ return{out,bad,amaran,lemah}}
 function kumpulanMinggu(b){const g=[];hariBulan(b).forEach(d=>{const k=ymd(weekStart(d));const l=g[g.length-1];if(l&&l.k===k)l.d.push(d);else g.push({k,d:[d]})});
  if(g.length>1&&g[g.length-1].d.length<=2){const l=g.pop();g[g.length-1].d.push(...l.d)}
  if(g.length>1&&g[0].d.length<=2){const f=g.shift();g[0].d.unshift(...f.d)}
  g.forEach(x=>x.m=ymd(x.d[0]));return g}
 const SIGS=k=>k==='NEGERI'?[['sedia','Disediakan oleh'],['lulus','Diluluskan oleh']]:[['sedia','Disediakan oleh'],['sokong','Disokong oleh'],['lulus','Diluluskan oleh']];
 const kotakTtd=(medan,tajuk)=>{const U=UNITS.find(u=>u.kod===ME.kod_unit)||{};return`<div class="ttd"><b>${tajuk}:</b><input data-ttd="${medan}_nama" value="${esc(U[medan+'_nama']||'')}" placeholder="Nama" aria-label="${tajuk}: nama" autocomplete="off"><input data-ttd="${medan}_jawatan" value="${esc(U[medan+'_jawatan']||'')}" placeholder="Jawatan" aria-label="${tajuk}: jawatan" autocomplete="off"></div>`};
-async function simpanTtd(el){const u=UNITS.find(x=>x.kod===ME.kod_unit);if(!u)return;u[el.dataset.ttd]=el.value.trim();if(el.closest('#v-bulan')){if(J&&J.kts){J.kts.tt=ttdJadual(J.kod,J.row&&J.row.status);lukisKertas()}}else if(LP)lukisAtasL();
+async function simpanTtd(el){const u=UNITS.find(x=>x.kod===ME.kod_unit);if(!u)return;u[el.dataset.ttd]=el.value.trim();if(el.closest('#v-bulan')){if(J&&J.kts){J.kts.tt=ttdJadual(J.kod,J.row&&J.row.status,justJ(pegJadual(J.hidup,J.row),J.row));lukisKertas()}}else if(LP)lukisAtasL();
  try{await API.saveUnit(u)}catch(x){toast('Nama tidak dapat disimpan: '+x.message,1)}}
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.ttd)simpanTtd(e.target)});
 const SIGF=['sedia','sokong','lulus'].flatMap(r=>['jad_'+r+'_nama','jad_'+r+'_jawatan']);
@@ -1145,15 +1152,18 @@ async function rBulan(){const g=++jGiliran;if(jSaveT)await simpanJ();/* simpan d
  const kod=UI.unit,b=UI.bulanJ;const[peg,row]=await Promise.all([API.pegawai(kod),API.jadual(kod,b)]);if(g!==jGiliran)return;
  J={kod,b,hidup:peg,row:row||null};
  /* imbasan sedia ada: ingat rupa jadual yang diimbas, supaya imbasan gugur jika jadual berubah dan kembali jika ubahan dibatalkan */
- if(row&&row.fail_path){const kini=pegJadual(peg,row);J.imbas={p:row.fail_path,cap:capJadual(kini,row.bdr)};
+ if(row&&row.fail_path){const kini=pegJadual(peg,row);J.imbas={p:row.fail_path,cap:capJ(kini,row)};
   if(jEdit()&&row.pegawai&&namaJadual(row.pegawai,row.bdr)!==namaJadual(kini,row.bdr)){J.imbas=null;J.gugur=true;row.fail_path=null}}
  drawJ()}
 /* pegawai yang dipaparkan dalam jadual: layak HBH, atau dikecualikan tetapi tersilap ada BDR (supaya boleh dibuang) */
 const pegPapar=(peg,bdr)=>peg.filter(p=>p.status==='layak'||(bdr[p.id]||[]).length);
 const namaJadual=(peg,bdr)=>JSON.stringify(pegPapar(peg,bdr).map(p=>[p.id,p.nama,p.jawatan]));
 const capJadual=(peg,bdr)=>JSON.stringify(pegPapar(peg,bdr).map(p=>[p.id,p.nama,p.jawatan,(bdr[p.id]||[]).slice().sort()]));
+/* justifikasi hanya dicetak apabila jadual tidak mengikut peraturan semasa; ia termasuk dalam rupa jadual, jadi imbasan gugur jika justifikasi diubah */
+const justJ=(peg,row)=>row&&semak(peg,row.bdr||{}).amaran.length?String(row.justifikasi||'').trim():'';
+const capJ=(peg,row)=>{const j=justJ(peg,row);return capJadual(peg,row.bdr)+(j?'\n'+j:'')};
 const ringkas=x=>{let h=5381;for(let i=0;i<x.length;i++)h=(h*33^x.charCodeAt(i))>>>0;return h.toString(36)};
-function semakImbasan(){if(!J.imbas)return;const sama=capJadual(pegJadual(J.hidup,J.row),J.row.bdr)===J.imbas.cap;J.row.fail_path=sama?J.imbas.p:null;J.gugur=!sama}
+function semakImbasan(){if(!J.imbas)return;const sama=capJ(pegJadual(J.hidup,J.row),J.row)===J.imbas.cap;J.row.fail_path=sama?J.imbas.p:null;J.gugur=!sama}
 /* ingat (pada komputer ini) bahawa versi jadual ini sudah dicetak, supaya petunjuk langkah bergerak ke Tandatangan */
 const kCetak=()=>`hbh2_cetak_${J.kod}_${J.b}`;
 const sudahCetak=c=>{try{return localStorage.getItem(kCetak())===c}catch(e){return false}};
@@ -1161,13 +1171,13 @@ const jEdit=()=>{if(!J.row||semakSahaja(J.kod))return false;const s=J.row.status
 const TICK='<svg class="tkb" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.8l5.2 5.2L20 6.8"/></svg>';
 const ktsJadual=(kod,b,peg,bdr,tt)=>({tajuk:`JADUAL PENGGILIRAN HBH BAGI BULAN ${BLN[+b.slice(5,7)-1].toUpperCase()} TAHUN ${b.slice(0,4)}`,unit:`BAHAGIAN / UNIT / NEGERI / DAERAH / PUSAT LATIHAN : ${kod==='NEGERI'?'IPRN SELANGOR':unitPendek(kod)}`,N:peg.map(p=>({n:p.nama,k:(p.jawatan||'')+(p.status==='kecuali'?' · Dikecualikan HBH':''),s:new Set(bdr[p.id]||[])})),
  minggu:kumpulanMinggu(b).map(w=>w.d),hari:hariBulan(b).map(d=>({t:ymd(d),h:HARI[d.getDay()].slice(0,3),n:d.getDate(),c:CM[ymd(d)]||''})),tt});
-const ttdJadual=(kod,s)=>{if(s==='disahkan')return'';const U=UNITS.find(u=>u.kod===kod)||{},sg=SIGS(kod);return`<div class="sigs${sg.length===2?' dua':sg.length===3?' tiga':''}" style="--n:${sg.length}">`+sg.map(([r,l])=>`<div>${l}:<br><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p style="margin:0"><b>(${U['jad_'+r+'_nama']?esc(U['jad_'+r+'_nama']):'&nbsp;'.repeat(50)})</b></p></div><p style="margin:0">${esc(U['jad_'+r+'_jawatan']||'')}</p><p style="margin:4px 0 0">Tarikh: ....................</p></div></div>`).join('')+'</div>'};
+const ttdJadual=(kod,s,just)=>{if(s==='disahkan')return'';const U=UNITS.find(u=>u.kod===kod)||{},sg=SIGS(kod);return(just?`<div class="jst"><b>Justifikasi:</b> ${esc(just)}</div>`:'')+`<div class="sigs${sg.length===2?' dua':sg.length===3?' tiga':''}" style="--n:${sg.length}">`+sg.map(([r,l])=>`<div>${l}:<br><div class="tt"><div class="tn"><div class="ln">${'.'.repeat(160)}</div><p style="margin:0"><b>(${U['jad_'+r+'_nama']?esc(U['jad_'+r+'_nama']):'&nbsp;'.repeat(50)})</b></p></div><p style="margin:0">${esc(U['jad_'+r+'_jawatan']||'')}</p><p style="margin:4px 0 0">Tarikh: ....................</p></div></div>`).join('')+'</div>'};
 function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=hariBulan(b),bdr=row?row.bdr:{},s=row?row.status:null,ed=jEdit();
- const pegJ=pegPapar(peg,bdr),{out,bad}=semak(peg,bdr),layak=peg.filter(p=>p.status==='layak').length,cap=ringkas(capJadual(peg,bdr));
+ const pegJ=pegPapar(peg,bdr),{out,bad,amaran,lemah}=semak(peg,bdr),just=justJ(peg,row),layak=peg.filter(p=>p.status==='layak').length,cap=ringkas(capJ(peg,row||{bdr:{}}));
  // status
  const ubah=milik(kod)&&(!s||s==='draf'||s==='dikembalikan'),akhir=tarikhAkhir(b),tk=x=>x?' '+dmy(ymd(new Date(x))):'';
  const lepas=harian0()>akhir&&pd(b+'-01')>addD(today,-31);
- $('jInfo').innerHTML=`<span class="st ${s||''}">${s?STJ[s]:'Belum dijana'}${s==='disahkan'?tk(row.disahkan_pada):''}</span>${ubah&&(lepas||harian0()<=akhir)?`<span class="${lepas?'lepas':''}">Tarikh akhir ${dmy(ymd(akhir))}${lepas?' telah lepas':''}</span>`:''}${s==='dihantar'&&row.dihantar_pada?`<span>Dihantar${tk(row.dihantar_pada)}</span>`:''}`;
+ $('jInfo').innerHTML=`<span class="st ${s||''}">${s?STJ[s]:'Belum dijana'}${s==='disahkan'?tk(row.disahkan_pada):''}</span>${ubah&&(lepas||harian0()<=akhir)?`<span class="${lepas?'lepas':''}">Tarikh akhir ${dmy(ymd(akhir))}${lepas?' telah lepas':''}</span>`:''}${s==='dihantar'&&row.dihantar_pada?`<span>Dihantar${tk(row.dihantar_pada)}</span>`:''}${s==='dihantar'&&amaran.length?'<span class="st amaran">Amaran: Jadual yang dihantar tidak mengikut peraturan semasa.</span>':''}`;
  // tindakan
  const f=!!(row&&row.fail_path),c=f||!!row&&sudahCetak(cap),neg=isNeg();let a='';
  if(ubah){const n=!row?1:f?5:c?3:2,ulang=s==='dikembalikan'&&f&&!J.imbasBaharu,kl=i=>i<n?'siap':i===n&&!ulang?'kini':'',no=i=>i<n?TICK:i;
@@ -1185,6 +1195,7 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
  let n='';if(s==='dikembalikan'&&row.komen)n+=`<p class="note bad"><b>Komen Negeri:</b> ${esc(row.komen)}</p>`;
  if(J.gugur&&ubah)n+='<p class="note bad small"><b>Imbasan lama dibuang</b> kerana jadual sudah berubah. Cetak semula, dapatkan tandatangan dan muat naik imbasan baharu.</p>';
  if(out.length)n+=`<div class="note bad small"><b>Perlu dibetulkan</b><ul class="issues">${out.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+ if(amaran.length&&s!=='disahkan'){const li=`<ul class="issues">${amaran.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;n+=ubah?`<div class="note amb small"><b>Tidak mengikut peraturan semasa</b>${li}<p class="jst-s">Betulkan jadual, atau isi justifikasi di bawah jadual sebelum cetak. Justifikasi akan dicetak di atas ruang tandatangan.</p></div>`:`<div class="note amb small">${li}${just?`<p class="jst-s"><b>Justifikasi:</b> ${esc(just)}</p>`:''}</div>`}
  if(!peg.length)n+=`<p class="note bad">Belum ada pegawai untuk unit ini. Tambah pegawai di tab Pegawai dahulu.</p>`;
  n+=notaPegawai(hidup,row,b);$('jNotes').innerHTML=n;
  $('jHint').textContent=[peg.length?`${layak} pegawai layak HBH${peg.length>layak?`, ${peg.length-layak} dikecualikan`:''}.`:'',ed?'Klik hari Selasa atau Khamis untuk tanda BDR; disimpan automatik.':s==='disahkan'&&milik(kod)?'Perubahan semasa bulan berjalan dibuat dalam Laporan Mingguan.':''].join(' ');
@@ -1194,7 +1205,7 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
  const isi=pegJ.map((p,r)=>{const set=new Set(bdr[p.id]||[]);let nb=0;
   const sel=days.map((d,i)=>{const t=ymd(d),wk=awal[i]?'wk':'';
    if(CM[t])return r?'':`<td class="cutik ${wk}" rowspan="${pegJ.length}" title="${dmy(t)}: ${esc(CM[t])}"><span>${esc(CM[t])}</span></td>`;
-   const on=set.has(t);if(on)nb++;const e=bad.has(p.id+t)?' err':'',q=`data-p="${p.id}" data-t="${t}"`;
+   const on=set.has(t);if(on)nb++;const e=bad.has(p.id+t)?' err':lemah.has(p.id+t)&&s!=='disahkan'?' amb':'',q=`data-p="${p.id}" data-t="${t}"`;
    const isi=on?(ed?`<button class="c BDR${e}" ${q} aria-label="${esc(p.nama)} BDR ${dmy(t)}">${TICK}</button>`:`<span class="c BDR${e}">${TICK}</span>`)
     :ed&&p.status==='layak'&&FLEX.includes(d.getDay())?`<button class="c" ${q} aria-label="${esc(p.nama)} pejabat ${dmy(t)}">·</button>`:'';
    return`<td class="${wk}">${isi}</td>`}).join('');
@@ -1207,21 +1218,23 @@ function drawJ(){const{kod,b,hidup,row}=J;const peg=pegJadual(hidup,row),days=ha
   return`<div class="jm-card"><div class="jm-h"><div><b>${esc(p.nama)}</b><small>${esc(p.singkatan||p.jawatan)}</small></div><span class="jm-n ${nb?'on':''}">${nb} BDR</span></div>
   <div class="jm-w">${kg.map((w,i)=>{const ds=w.d.filter(d=>FLEX.includes(d.getDay()));if(!ds.length)return'';return`<div class="jm-r"><span class="jm-l">M${i+1}</span>${ds.map(d=>{const t=ymd(d),lb=`${HARI[d.getDay()].slice(0,3)} ${d.getDate()}`;
    if(CM[t])return`<span class="jm-d cu" title="${esc(CM[t])}">${lb}<em>${esc(CM[t])}</em></span>`;
-   const on=set.has(t),er=bad.has(p.id+t)?' err':'',isi=`${lb}<em>${on?TICK:'Pejabat'}</em>`;
+   const on=set.has(t),er=bad.has(p.id+t)?' err':lemah.has(p.id+t)&&s!=='disahkan'?' amb':'',isi=`${lb}<em>${on?TICK:'Pejabat'}</em>`;
    return ed&&(p.status==='layak'||on)?`<button class="jm-d ${on?'bdr':''}${er}" data-p="${p.id}" data-t="${t}" aria-pressed="${on}" aria-label="${lb} ${on?'BDR':'pejabat'}">${isi}</button>`:`<span class="jm-d ${on?'bdr':''}${er}">${isi}</span>`}).join('')}</div>`}).join('')}</div></div>`}).join(''):'';
  // cetak
- const T=$('jTtd'),bolehTtd=ubah&&row&&pegJ.length;T.style.setProperty('--n',SIGS(kod).length);if(!bolehTtd)T.innerHTML='';else if(!T.contains(document.activeElement))T.innerHTML=SIGS(kod).map(([r,l])=>kotakTtd('jad_'+r,l)).join('');const tt=ttdJadual(kod,s);
- J.kts=ktsJadual(kod,b,pegJ,bdr,tt);
+ const T=$('jTtd'),bolehTtd=ubah&&row&&pegJ.length;T.style.setProperty('--n',SIGS(kod).length);if(!bolehTtd)T.innerHTML='';else if(!T.contains(document.activeElement))T.innerHTML=SIGS(kod).map(([r,l])=>kotakTtd('jad_'+r,l)).join('');
+ const JJ=$('jJust');if(!(ubah&&row&&amaran.length))JJ.innerHTML='';else if(!JJ.contains(document.activeElement))JJ.innerHTML=`<label class="ttd jjust"><b>Justifikasi:</b><textarea id="jJustT" rows="2" maxlength="300" placeholder="Contoh: Telah dibincang bersama Tuan Pengarah pada 10/12/2026 kerana …">${esc(row.justifikasi||'')}</textarea><small class="muted">Wajib diisi sebelum cetak dan hantar.</small></label>`;
+ const tt=ttdJadual(kod,s,just);
+ J.kts=ktsJadual(kod,b,pegJ,bdr,tt);J.kts.just=just;
  /* Pemantauan: jadual yang sudah disahkan dipaparkan seperti dalam PDF */
  const kt=s==='disahkan'&&!!pegJ.length,pn=document.querySelector('#ppop .pl.jadual .pl-n');$('v-bulan').classList.toggle('kertas',kt);(pn&&(kt?innerWidth>1000:innerWidth>1290&&pn.closest('.sendiri'))?pn:$('jNotes')).before($('jAtas'));lukisKertas();
  // acara
  const jj=$('jJana');if(jj)jj.onclick=()=>{const go=async()=>{/* BDR yang telah lepas bagi pegawai yang sudah keluar dikekalkan sebagai rekod */const lama=Object.fromEntries(tiadaDalam(peg,hidup).map(p=>[p.id,(row.bdr[p.id]||[]).filter(t=>t<ymd(today))]).filter(x=>x[1].length));J.row={...(row||{kod_unit:kod,bulan:b,status:'draf',komen:'',pegawai:null,fail_path:null,dihantar_pada:null}),bdr:{...jana(hidup,b),...lama},disahkan_pada:null};semakImbasan();if(await simpanJ())pop('ok','Jadual dijana','Semak jadual, kemudian cetak untuk ditandatangan.')};if(row&&Object.values(row.bdr).some(x=>x.length))confirm2(jj,'Klik lagi: tulis ganti',go);else go()};
- const jf=$('jFail');if(jf)jf.onchange=async()=>{const x=jf.files[0];if(!x)return;if(!/pdf|jpe?g/i.test(x.type+x.name)){toast('Hanya PDF atau JPG/JPEG.',1);return}try{toast('Memuat naik…');const p=await API.upload(kod,'jadual-'+b,x);J.row.fail_path=p;J.row.pegawai=petikPeg(peg);J.imbas={p,cap:capJadual(peg,J.row.bdr)};J.gugur=false;J.imbasBaharu=true;if(await simpanJ())pop('up','Imbasan dimuat naik',neg?'Tekan Sahkan untuk mengesahkan jadual.':'Tekan Hantar untuk menghantar kepada Negeri.')}catch(e){toast('Gagal muat naik: '+e.message,1)}};
+ const jf=$('jFail');if(jf)jf.onchange=async()=>{const x=jf.files[0];if(!x)return;if(!/pdf|jpe?g/i.test(x.type+x.name)){toast('Hanya PDF atau JPG/JPEG.',1);return}try{toast('Memuat naik…');const p=await API.upload(kod,'jadual-'+b,x);J.row.fail_path=p;J.row.pegawai=petikPeg(peg);J.imbas={p,cap:capJ(peg,J.row)};J.gugur=false;J.imbasBaharu=true;if(await simpanJ())pop('up','Imbasan dimuat naik',neg?'Tekan Sahkan untuk mengesahkan jadual.':'Tekan Hantar untuk menghantar kepada Negeri.')}catch(e){toast('Gagal muat naik: '+e.message,1)}};
  $('jActs').querySelectorAll('[data-lihat]').forEach(x=>x.onclick=async()=>{bukaFail(await API.fileUrl(row.fail_path),row.fail_path)});
- const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}J.row.pegawai=petikPeg(peg);J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();if(await simpanJ())pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
- const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast(milik(kod)?'Betulkan isu pematuhan dahulu sebelum sahkan.':'Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}if(!J.row.pegawai||milik(kod))J.row.pegawai=petikPeg(peg);J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';if(await simpanJ())pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
+ const jh=$('jHantar');if(jh)jh.onclick=async()=>{if(!J.row.fail_path){toast('Muat naik jadual bertandatangan dahulu.',1);return}if(out.length){toast('Betulkan isu pematuhan dahulu sebelum hantar.',1);return}if(amaran.length&&!justJ(peg,J.row)){toast('Isi justifikasi dahulu sebelum hantar.',1);const x=$('jJustT');if(x)x.focus();return}J.row.pegawai=petikPeg(peg);J.row.status='dihantar';J.row.dihantar_pada=new Date().toISOString();if(await simpanJ())pop('send','Jadual dihantar','Menunggu pengesahan Negeri.')};
+ const js=$('jSah');if(js)js.onclick=async()=>{if(out.length){toast(milik(kod)?'Betulkan isu pematuhan dahulu sebelum sahkan.':'Jadual ada isu pematuhan. Kembalikan kepada daerah untuk dibetulkan.',1);return}if(milik(kod)&&amaran.length&&!justJ(peg,J.row)){toast('Isi justifikasi dahulu sebelum sahkan.',1);const x=$('jJustT');if(x)x.focus();return}if(!J.row.pegawai||milik(kod))J.row.pegawai=petikPeg(peg);J.row.status='disahkan';J.row.disahkan_pada=new Date().toISOString();J.row.komen='';if(await simpanJ())pop('ok','Jadual disahkan','Unit boleh mula menggunakan jadual ini.')};
  const jb=$('jBalik');if(jb)jb.onclick=async()=>{const k=$('jKomen').value.trim();if(!k){toast('Sila tulis komen.',1);$('jKomen').focus();return}J.row.status='dikembalikan';J.row.komen=k;J.row.disahkan_pada=null;if(await simpanJ())pop('back','Jadual dikembalikan','Unit akan melihat komen anda.')};
- const jc=$('jCetak');if(jc)jc.onclick=()=>{document.body.classList.add('pj');lukisKertas();tryPrint(`Jadual HBH ${unitPdf(kod)} ${blnPdf(b)}`);if(ubah){try{localStorage.setItem(kCetak(),cap)}catch(e){}}const buang=()=>{document.body.classList.remove('pj');if(ubah&&J&&J.kod===kod&&J.b===b)drawJ()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
+ const jc=$('jCetak');if(jc)jc.onclick=()=>{if(ubah&&amaran.length&&!justJ(peg,J.row)){toast('Isi justifikasi dahulu sebelum cetak.',1);const x=$('jJustT');if(x)x.focus();return}document.body.classList.add('pj');lukisKertas();tryPrint(`Jadual HBH ${unitPdf(kod)} ${blnPdf(b)}`);if(ubah){try{localStorage.setItem(kCetak(),ringkas(capJ(peg,J.row)))}catch(e){}}const buang=()=>{document.body.classList.remove('pj');if(ubah&&J&&J.kod===kod&&J.b===b)drawJ()};if(DALAM_APP)addEventListener('afterprint',buang,{once:true});else setTimeout(buang,800)};
 }
 // cetakan: lajur Nama dilebarkan ikut nama paling panjang (had 70mm), dan semua baris diberi tinggi baris yang paling tinggi supaya seragam
 function ukurNama(){const g=$('jGrid');if(!g)return;const ths=[...g.querySelectorAll('tbody th.nm')];if(!ths.length)return;
@@ -1271,15 +1284,20 @@ function htmlKertas(K,{skala,lebarMax,tinggi,lapang}){const N=K.N.length,nh=K.ha
  const ruas=[];let a=0;K.hari.forEach((d,i)=>{if(d.c){if(X(i)>a)ruas.push([a,X(i)]);a=X(i+1)}});ruas.push([a,W]);for(let r=1;r<N;r++)for(const[x,y]of ruas)l+=gx(hd+r*H,x,y);
  l+=gy(0,0,T)+gy(bl,0,T)+gy(bl+nw,0,T)+gy(X(nh),0,T)+gy(W,0,T);const mula=new Set();K.minggu.reduce((n,w)=>(mula.add(n),n+w.length),0);K.hari.forEach((d,i)=>{if(i)l+=gy(X(i),mula.has(i)?0:h1,T)});
  return`<div class="kts" style="--kp:${u.kp};--W:${W};--Hj:${T}"><div class="kts-t"><h2>${K.tajuk}</h2><div>${esc(K.unit)}</div></div><div class="kt" style="grid-template:${h1}px ${h2}px repeat(${N},${H}px)/${bl}px ${nw}px repeat(${nh},${hw}px) ${u.bw}px">${p}${l}</div><div class="kts-p"><span>Petunjuk:</span><span class="pv">${TICK}</span><span>– Bekerja dari rumah</span></div>${K.tt}</div>`}
-function lukisKertas(){if(!J||!J.kts)return;$('jKertas').innerHTML=htmlKertas(J.kts,{skala:[1.4,1.3,1.2,1.1,1,.92],lebarMax:1040,tinggi:J.kts.tt?490:590,lapang:6});
+/* justifikasi memakai lebar jadual, jadi bilangan barisnya bergantung pada saiz jadual: ukur semula hingga jadual dan justifikasi muat */
+function barisJust(t,W){const cx=barisJust.cx||(barisJust.cx=document.createElement('canvas').getContext('2d'));cx.font=`12px ${getComputedStyle(document.body).fontFamily}`;return Math.ceil(cx.measureText('Justifikasi: '+t).width*1.08/Math.max(200,W-4))}
+function lukisKertas(){if(!J||!J.kts)return;const K=J.kts,o={skala:[1.4,1.3,1.2,1.1,1,.92],lebarMax:1040,lapang:6};let t=K.tt?490:590,h=htmlKertas(K,{...o,tinggi:t});
+ for(let i=0;K.tt&&K.just&&i<4;i++){const W=+((h.match(/--W:(\d+)/)||[])[1])||1040,t2=490-(22+18*barisJust(K.just,W));if(t2>=t)break;t=t2;h=htmlKertas(K,{...o,tinggi:t})}
+ $('jKertas').innerHTML=h;
  /* paparan skrin: tulisan sebesar yang muat dalam pop timbul tanpa perlu ditatal */
  const w=$('jLayar'),b=w.closest('.up-badan');w.innerHTML=b&&$('v-bulan').classList.contains('kertas')?htmlKertas({...J.kts,tt:''},{skala:[1.9,1.8,1.7,1.6,1.5,1.4,1.3],lebarMax:Math.min(1240,innerWidth-140),tinggi:innerHeight-28-76-34-28-62-30,lapang:5}):''}
 addEventListener('beforeprint',lukisKertas);let kTunda;addEventListener('resize',()=>{clearTimeout(kTunda);kTunda=setTimeout(()=>{ukurNama();if($('jLayar').firstChild)lukisKertas()},150)});
-async function simpanJ(sesi=J){clearTimeout(jSaveT);jSaveT=null;const bdr=JSON.stringify(sesi.row.bdr);
- try{const x=await API.saveJadual(sesi.row);if(JSON.stringify(sesi.row.bdr)!==bdr){x.bdr=sesi.row.bdr;x.fail_path=sesi.row.fail_path}sesi.row=x;if(J===sesi)drawJ();kiraNotif().catch(()=>{});return true}catch(x){toast('Gagal simpan: '+x.message,1);return false}}
+async function simpanJ(sesi=J){clearTimeout(jSaveT);jSaveT=null;const bdr=JSON.stringify(sesi.row.bdr),js=sesi.row.justifikasi;
+ try{const x=await API.saveJadual(sesi.row);if(JSON.stringify(sesi.row.bdr)!==bdr||sesi.row.justifikasi!==js){x.bdr=sesi.row.bdr;x.justifikasi=sesi.row.justifikasi;x.fail_path=sesi.row.fail_path}sesi.row=x;if(J===sesi)drawJ();kiraNotif().catch(()=>{});return true}catch(x){toast('Gagal simpan: '+x.message,1);return false}}
 const tukarBdr=c=>{if(!c||!jEdit())return;const{p,t}=c.dataset,arr=J.row.bdr[p]=J.row.bdr[p]||[],i=arr.indexOf(t),sesi=J;if(i>=0)arr.splice(i,1);else arr.push(t);semakImbasan();drawJ();clearTimeout(jSaveT);jSaveT=setTimeout(()=>simpanJ(sesi),700)};
 $('jMob').onclick=e=>tukarBdr(e.target.closest('button.jm-d'));
 $('jGrid').onclick=e=>tukarBdr(e.target.closest('button.c'));
+$('jJust').oninput=e=>{if(e.target.id!=='jJustT'||!J||!J.row||!jEdit())return;const sesi=J,peg=pegJadual(J.hidup,J.row);J.row.justifikasi=e.target.value;semakImbasan();const j=justJ(peg,J.row);if(J.kts){J.kts.tt=ttdJadual(J.kod,J.row.status,j);J.kts.just=j}clearTimeout(jSaveT);jSaveT=setTimeout(()=>simpanJ(sesi),700)};
 
 
 /* ========== LAPORAN MINGGUAN (LAMPIRAN A) ========== */
