@@ -52,29 +52,29 @@ body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif}
 .kts-p{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:calc(8.5px*var(--kp));line-height:1.3}
 .kts-p .tkb{width:calc(10px*var(--kp));height:calc(10px*var(--kp))}
 .sa4{position:relative;width:210mm;height:297mm;background:#fff;color:#000;overflow:hidden;color-scheme:light;text-align:left;
- font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:11.2pt;line-height:4.65mm;letter-spacing:0}
+ font-family:Arial,"Liberation Sans",Helvetica,sans-serif;font-size:12pt;line-height:4.87mm;letter-spacing:0}
 .sa4 *{font-family:inherit;color:#000}
 .sa4 p{margin:0}
 .sa4 b,.sa4 .b{font-weight:700}
 .sa4 table{border-collapse:collapse;width:auto;margin:0;background:none}
 .sa4 td{padding:0;border:0;background:none;vertical-align:top;white-space:nowrap;font-size:inherit;line-height:inherit;text-align:left}
-.sa4 .s-logo{position:absolute;left:25.4mm;top:25.86mm;width:29.6mm;height:24.6mm;max-width:none;object-fit:contain;object-position:center}
-.sa4 .s-kop{position:absolute;left:55mm;top:25.4mm;font-size:10.4pt;line-height:4.17mm;white-space:nowrap}
+.sa4 .s-logo{position:absolute;left:20mm;top:17mm;width:29.6mm;height:24.6mm;max-width:none;object-fit:contain;object-position:left center}
+.sa4 .s-kop{position:absolute;left:49mm;top:15mm;font-size:10.4pt;line-height:4.17mm;white-space:nowrap}
 .sa4 .s-kop b{font-size:10.5pt}
-.sa4 .s-tel{position:absolute;right:25.4mm;top:43.54mm;font-size:7.4pt;line-height:3.1mm}
+.sa4 .s-tel{position:absolute;right:15mm;top:37.5mm;font-size:7.4pt;line-height:3.1mm}
 .sa4 .s-tel td.l{width:15.9mm}
-.sa4 .s-gr{position:absolute;left:25.4mm;right:25.4mm;background:#000}
-.sa4 .s-gr.a{top:55.26mm;height:.75mm}
-.sa4 .s-gr.b{top:271.3mm;height:.6mm}
-.sa4 .s-isi{position:absolute;left:25.4mm;right:25.4mm;top:58.64mm;text-align:justify}
-.sa4 .s-ruj{margin-left:84.9mm;line-height:4.85mm}
-.sa4 .s-ruj td.l{width:24.1mm}
+.sa4 .s-gr{position:absolute;left:20mm;right:15mm;background:#000}
+.sa4 .s-gr.a{top:50mm;height:1pt}
+.sa4 .s-gr.b{top:267mm;height:1pt}
+.sa4 .s-isi{position:absolute;left:20mm;right:15mm;top:54mm;text-align:justify}
+.sa4 .s-ruj{margin-left:94mm;line-height:5.2mm}
+.sa4 .s-ruj td.l{width:25mm}
 .sa4 .s-kos{display:inline-block}
-.sa4 .s-tj{font-weight:700;text-align:left;line-height:4.9mm}
+.sa4 .s-tj{font-weight:700;text-align:justify;text-align-last:justify;line-height:4.87mm}
 .sa4 .no{display:inline-block;width:12mm}
 .sa4 .s-ttd{text-align:left}
 .sa4 .s-ttd div,.sa4 .s-ttd td{line-height:5.3mm}
-.sa4 .s-ttd td.l{width:23.5mm}
+.sa4 .s-ttd td.l{width:25mm}
 .lampA{background:#fff;color:#000;font:14px/1.45 Arial,Helvetica,sans-serif;max-width:794px;margin:0 auto 20px;padding:48px 56px}
 .lampA .r{text-align:right;font-weight:700;margin:0 0 18px}
 .lampA .t{font-weight:700;text-align:justify;margin:0 0 18px}
@@ -1380,7 +1380,7 @@ const htmlSurat=d=>`<div class="sa4">${LOGO?`<img class="s-logo" src="${LOGO}" a
  <div class="s-gr a"></div>
  <div class="s-isi">
   <table class="s-ruj"><tr><td class="l">Ruj. Kami</td><td>: RELA.SEL.500-5/2/6 (<span class="s-kos" style="width:7mm"></span>)</td></tr><tr><td class="l">Tarikh</td><td>: <span class="s-kos" style="width:11.5mm"></span>${esc(d.tarikh)}</td></tr></table>
-  <p class="b" style="margin-top:11.4mm">SEMUA PEGAWAI DAN KAKITANGAN</p>
+  <p class="b" style="margin-top:7.5mm">SEMUA PEGAWAI DAN KAKITANGAN</p>
   <p style="margin-top:4.35mm">Tuan/Puan,</p>
   <p class="s-tj" style="margin-top:5.52mm">JADUAL PELAKSANAAN HARI BEKERJA HIBRID BAGI BULAN ${esc(d.bulan.toUpperCase())} ${d.tahun}<br>JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR</p>
   <p style="margin-top:4.33mm">Dengan segala hormatnya merujuk kepada perkara di atas.</p>
@@ -1390,9 +1390,9 @@ const htmlSurat=d=>`<div class="sa4">${LOGO?`<img class="s-logo" src="${LOGO}" a
   <p style="margin-top:5.2mm">Kerjasama dan tindakan tuan/puan dalam perkara ini amatlah dihargai.</p>
   <p style="margin-top:4.85mm">Sekian, terima kasih.</p>
   <p class="b" style="margin-top:5.85mm">&ldquo;MALAYSIA MADANI&rdquo;</p>
-  <p class="b" style="margin-top:8.45mm">&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;</p>
+  <p class="b" style="margin-top:4.35mm">&ldquo;BERKHIDMAT UNTUK NEGARA&rdquo;</p>
   <p style="margin-top:3.25mm">Saya yang menjalankan amanah,</p>
-  <div class="s-ttd" style="margin-top:13.35mm">
+  <div class="s-ttd" style="margin-top:16.5mm">
    <div class="b">(${esc(d.surat_nama)||'&nbsp;'.repeat(60)})</div>
    <div>${esc(d.surat_jawatan)}</div><div>Jabatan Sukarelawan Malaysia (RELA)</div><div>Kementerian Dalam Negeri</div>
    <table><tr><td class="l">No. Telefon</td><td>: ${esc(d.surat_telefon)}</td></tr><tr><td class="l">e-mel</td><td>: ${esc(d.surat_emel)}</td></tr></table>
@@ -1419,27 +1419,27 @@ function docxSurat(d){
  const r=(t,o={})=>`<w:r>${o.b||o.sz?`<w:rPr>${o.b?'<w:b/><w:bCs/>':''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>`:''}<w:t xml:space="preserve">${x(t)}</w:t></w:r>`;
  const TAB='<w:r><w:tab/></w:r>',BR='<w:r><w:br/></w:r>';
  /* o: sb/sa = ruang sebelum/selepas (twip), ln = jarak baris, tepat = jarak baris tepat, tabs, ind, jc, bdr */
- const p=(isi,o={})=>`<w:p><w:pPr>${o.bdr||''}${o.tabs?`<w:tabs>${o.tabs.map(t=>`<w:tab w:val="left" w:pos="${t}"/>`).join('')}</w:tabs>`:''}<w:spacing w:before="${o.sb||0}" w:after="${o.sa||0}" w:line="${o.ln||240}" w:lineRule="${o.tepat?'exact':'auto'}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}<w:jc w:val="${o.jc||'left'}"/></w:pPr>${isi}</w:p>`;
+ const p=(isi,o={})=>`<w:p><w:pPr>${o.bdr||''}${o.tabs?`<w:tabs>${o.tabs.map(t=>`<w:tab w:val="left" w:pos="${t}"/>`).join('')}</w:tabs>`:''}<w:spacing w:before="${o.sb||0}" w:after="${o.sa||0}" w:line="${o.ln||240}" w:lineRule="${o.tepat?'exact':'auto'}"/>${o.ind?`<w:ind w:left="${o.ind}"/>`:''}<w:jc w:val="${o.jc||'left'}"/>${o.mk?`<w:rPr><w:sz w:val="${o.mk}"/><w:szCs w:val="${o.mk}"/></w:rPr>`:''}</w:pPr>${isi}</w:p>`;
  /* logo: PNG daripada LOGO; saiz asal dibaca daripada pengepala IHDR */
  let logo=null,gambar='';
  if(LOGO&&/^data:image\/png;base64,/.test(LOGO)){logo=Uint8Array.from(atob(LOGO.split(',')[1]),c=>c.charCodeAt(0));
   const dv=new DataView(logo.buffer),lw=dv.getUint32(16),lh=dv.getUint32(20),cy=885600,cx=Math.round(cy*lw/lh);/* tinggi 24.6 mm */
   gambar=`<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="1" name="Logo RELA"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`}
  /* kepala surat: jadual tanpa garisan. Baris 1: logo + 4 baris teks; baris 2: 3 baris alamat + Telefon/Portal di kanan */
- const c1=1678,c2=5137,c3=2211,kop=o=>({tepat:1,ln:236,...o});
+ const c1=1644,c2=6067,c3=2211,kop=o=>({tepat:1,ln:236,...o});
  const tc=(w,isi,o='')=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o}</w:tcPr>${isi}</w:tc>`;
- const kepala=`<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c3}"/></w:tblGrid>
-<w:tr>${tc(c1,p(gambar,{sb:28,jc:'center'}),'<w:vMerge w:val="restart"/>')}${tc(c2+c3,p(r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1,sz:21}),kop())+p(r('KEMENTERIAN DALAM NEGERI',{b:1,sz:21}),kop())+p(r('Tingkat 8, Menara Pertubuhan Peladang Negeri Selangor',{sz:21}),kop())+p(r('Pusat Dagangan UMNO Shah Alam',{sz:21}),kop()),'<w:gridSpan w:val="2"/>')}</w:tr>
+ const kepala=`<w:tbl><w:tblPr><w:tblW w:w="9922" w:type="dxa"/><w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr><w:tblGrid><w:gridCol w:w="${c1}"/><w:gridCol w:w="${c2}"/><w:gridCol w:w="${c3}"/></w:tblGrid>
+<w:tr>${tc(c1,p(gambar,{sb:113}),'<w:vMerge w:val="restart"/>')}${tc(c2+c3,p(r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1,sz:21}),kop())+p(r('KEMENTERIAN DALAM NEGERI',{b:1,sz:21}),kop())+p(r('Tingkat 8, Menara Pertubuhan Peladang Negeri Selangor',{sz:21}),kop())+p(r('Pusat Dagangan UMNO Shah Alam',{sz:21}),kop()),'<w:gridSpan w:val="2"/>')}</w:tr>
 <w:tr>${tc(c1,p(''),'<w:vMerge/>')}${tc(c2,p(r('Lot 8, Persiaran Damai, Seksyen 11',{sz:21}),kop())+p(r('40000 Shah Alam, Selangor',{sz:21}),kop())+p(r('MALAYSIA',{sz:21}),kop()))}${tc(c3,p(r('Telefon',{sz:15})+TAB+r(': 03-55104472',{sz:15}),kop({tabs:[901]}))+p(r('Portal Rasmi',{sz:15})+TAB+r(': www.rela.gov.my',{sz:15}),kop({tabs:[901]})))}</w:tr></w:tbl>`;
- const garis=p('',{tepat:1,ln:60,bdr:'<w:pBdr><w:bottom w:val="single" w:sz="18" w:space="0" w:color="000000"/></w:pBdr>'});
- const ruj={ind:4813,tabs:[6180],ln:276},J={jc:'both'},ttd={ln:276};
+ const garis=p('',{sb:255,tepat:1,ln:60,bdr:'<w:pBdr><w:bottom w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:pBdr>'});
+ const ruj={ind:5330,tabs:[6747],ln:256},J={jc:'both'},ttd={ln:261};
  const badan=[
   kepala,garis,
-  p(r('Ruj. Kami')+TAB+r(': RELA.SEL.500-5/2/6 (      )'),{...ruj,sb:113}),
+  p(r('Ruj. Kami')+TAB+r(': RELA.SEL.500-5/2/6 (      )'),{...ruj,sb:200}),
   p(r('Tarikh')+TAB+r(':          '+d.tarikh),ruj),
-  p(r('SEMUA PEGAWAI DAN KAKITANGAN',{b:1}),{sb:646}),
+  p(r('SEMUA PEGAWAI DAN KAKITANGAN',{b:1}),{sb:425}),
   p(r('Tuan/Puan,'),{sb:247}),
-  p(r(`JADUAL PELAKSANAAN HARI BEKERJA HIBRID BAGI BULAN ${d.bulan.toUpperCase()} ${d.tahun}`,{b:1})+BR+r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1}),{sb:313}),
+  p(r(`JADUAL PELAKSANAAN HARI BEKERJA HIBRID BAGI BULAN ${d.bulan.toUpperCase()} ${d.tahun}`,{b:1})+BR+r('JABATAN SUKARELAWAN MALAYSIA (RELA) NEGERI SELANGOR',{b:1})+BR+r(' ',{sz:2}),{sb:313,mk:2,...J}),
   p(r('Dengan segala hormatnya merujuk kepada perkara di atas.'),{sb:245,...J}),
   p(r('2.')+TAB+r('Dimaklumkan bahawa, selaras dengan pelaksanaan hari bekerja hibrid (HBH) pihak pengurusan ini telah bersetuju untuk memberi fleksibiliti kepada pegawai dan kakitangan yang layak.'),{sb:309,...J}),
   p(r('3.')+TAB+r('Sebarang perubahan atau pertukaran hari bekerja secara hibrid hendaklah mendapat ')+r('kelulusan Ketua Jabatan terlebih dahulu',{b:1})+r(' dan direkodkan mengikut prosedur yang ditetapkan oleh organisasi.'),{sb:269,...J}),
@@ -1447,19 +1447,19 @@ function docxSurat(d){
   p(r('Kerjasama dan tindakan tuan/puan dalam perkara ini amatlah dihargai.'),{sb:295,...J}),
   p(r('Sekian, terima kasih.'),{sb:275}),
   p(r('\u201CMALAYSIA MADANI\u201D',{b:1}),{sb:332}),
-  p(r('\u201CBERKHIDMAT UNTUK NEGARA\u201D',{b:1}),{sb:479}),
+  p(r('\u201CBERKHIDMAT UNTUK NEGARA\u201D',{b:1}),{sb:247}),
   p(r('Saya yang menjalankan amanah,'),{sb:184}),
-  p(r(`(${d.surat_nama||'                                        '})`,{b:1}),{...ttd,sb:984}),
+  p(r(`(${d.surat_nama||'                                        '})`,{b:1}),{...ttd,sb:935}),
   p(r(d.surat_jawatan),ttd),p(r('Jabatan Sukarelawan Malaysia (RELA)'),ttd),p(r('Kementerian Dalam Negeri'),ttd),
-  p(r('No. Telefon')+TAB+r(': '+d.surat_telefon),{...ttd,tabs:[1332]}),
-  p(r('e-mel')+TAB+r(': '+d.surat_emel),{...ttd,tabs:[1332]})].join('');
+  p(r('No. Telefon')+TAB+r(': '+d.surat_telefon),{...ttd,tabs:[1417]}),
+  p(r('e-mel')+TAB+r(': '+d.surat_emel),{...ttd,tabs:[1417]})].join('');
  const dok=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${badan}<w:sectPr><w:footerReference w:type="default" r:id="rIdKaki"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="1417" w:gutter="0"/></w:sectPr></w:body></w:document>`;
- /* garis bawah halaman: pengaki nipis dengan garis atas, pada margin bawah (25.4 mm dari bawah) */
+<w:document ${W} xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${badan}<w:sectPr><w:footerReference w:type="default" r:id="rIdKaki"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:right="850" w:bottom="1701" w:left="1134" w:header="425" w:footer="1678" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+ /* garis bawah halaman: pengaki nipis dengan garis atas, 30 mm dari bawah (SPA 1/2013) */
  const kaki=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:ftr ${W}><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="14" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p></w:ftr>`;
+<w:ftr ${W}><w:p><w:pPr><w:pBdr><w:top w:val="single" w:sz="8" w:space="0" w:color="000000"/></w:pBdr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p></w:ftr>`;
  const gaya=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ms-MY" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="ms-MY" w:eastAsia="en-US" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:unhideWhenUsed/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
  const tetap=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:settings ${W}><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>`;
  const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
