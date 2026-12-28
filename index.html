@@ -16,6 +16,13 @@
 body{margin:0;font:15px/1.5 Inter,system-ui,sans-serif}
 .hide{display:none!important}.ponly{display:none!important}.view{display:none}.view.on{display:block}
 .tkb{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#cImbas{display:none}
+#lupa{width:min(440px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow:auto;border:0;border-radius:28px;padding:26px 26px 24px;background:var(--card);color:var(--ink);font-family:var(--f);box-shadow:0 30px 90px #0c0d1366}#lupa::backdrop{background:#0c0d13b3}#lupa[open]{animation:pudar .25s both}
+#lupa h2{margin:0 44px 16px 0;font-size:26px;font-weight:500;letter-spacing:-.04em;line-height:1.1}#lupa form{display:grid;gap:13px}#lupa label{font-size:14px;font-weight:500}#lupa label input{margin-top:6px;min-height:50px}#lupa .go{width:100%;min-height:50px;margin-top:4px}#lupa .err{margin:0;color:var(--red);font-size:14.5px}#lupa .err:empty{display:none}#lupa p{margin:0 0 14px;line-height:1.45}
+#lupa .lp-x{position:absolute;right:16px;top:16px;width:42px;height:42px;min-height:0;padding:0;display:grid;place-items:center}#lupa .lp-x svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#lupa .lp-kod{display:block;margin:4px 0 16px;padding:14px 0 14px .28em;border-radius:20px;background:var(--biru-t);color:var(--blue);text-align:center;font-size:58px;font-weight:600;letter-spacing:.28em;line-height:1;font-variant-numeric:tabular-nums}#lupa .lp-s{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14.5px}#lupa .lp-s i{width:9px;height:9px;border-radius:50%;background:var(--amb);animation:lpk 1.4s ease-in-out infinite}@keyframes lpk{50%{opacity:.25}}#lupa .lp-b{display:flex;gap:8px;flex-wrap:wrap}#lupa .lp-b button{flex:1 1 150px}
+.lupa-l{display:block;margin:0 auto;background:none;min-height:40px;padding:6px 14px;font-size:14.5px;color:inherit;opacity:.85;text-decoration:underline;text-underline-offset:3px}
+.mhn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:14px 16px;border-radius:18px;background:var(--amb-t);margin:0 0 10px}.mhn>div{flex:1 1 200px;min-width:0}.mhn small{display:block;color:var(--mute)}.mhn input{width:110px;min-height:44px;text-align:center;letter-spacing:.2em;font-weight:600;background:var(--card)}
+@media print{#lupa{display:none!important}}
 @media print{#pentas,#pop,#notif,#toast,#muatAtas,#upop,#ov{display:none!important}}
 .kts-t h2{letter-spacing:-.01em;text-wrap:balance}
 .jst{margin-top:14px;font-size:12px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;break-inside:avoid}
@@ -619,6 +626,11 @@ const Local={
  async akaun(){if(!L.akaun){L.akaun=UNITS0.map(([k])=>({id:uid(),email:k==='NEGERI'?'harisan@rela.gov.my':'prd_'+k.toLowerCase().replace('_','')+'@rela.gov.my',peranan:k==='NEGERI'?'negeri':'daerah',kod_unit:k,tukar_kata:true,log_masuk:null}));Lsave()}return clone(L.akaun)},
  async tambahAdmin(e,k){e=e.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))throw new Error('E-mel tidak sah');if(k.length<8)throw new Error('Kata laluan sementara mesti sekurang-kurangnya 8 aksara');await Local.akaun();if(L.akaun.some(a=>a.email===e))throw new Error('E-mel ini sudah mempunyai akaun');L.akaun.splice(1,0,{id:uid(),email:e,peranan:'negeri',kod_unit:'NEGERI',tukar_kata:true,log_masuk:null});Lsave()},
  async setKata(id,k){if(k.length<8)throw new Error('Kata laluan sementara mesti sekurang-kurangnya 8 aksara');await Local.akaun();const a=L.akaun.find(x=>x.id===id);if(a)a.tukar_kata=true;Lsave()},
+ async mohonReset(e,k){if(k.length<8)throw new Error('Kata laluan mesti sekurang-kurangnya 8 aksara');await Local.akaun();const a=L.akaun.find(x=>x.email===e);if(!a)throw new Error('Nama pengguna tidak dijumpai');if(a.peranan==='negeri'&&L.akaun.filter(x=>x.peranan==='negeri').length<2)throw new Error('Tiada Admin Negeri lain untuk mengesahkan permohonan ini');const r={id:uid(),user_id:a.id,kod:String(Math.random()*1e4|0).padStart(4,'0'),status:'tunggu',dibuat:new Date().toISOString()};(L.reset=L.reset||[]).push(r);Lsave();return{id:r.id,kod:r.kod}},
+ async statusReset(id){Lload();const r=(L.reset||[]).find(x=>x.id===id);return r?r.status:'tamat'},
+ async senaraiReset(){await Local.akaun();const m=new Map();(L.reset||[]).filter(r=>r.status==='tunggu').forEach(r=>{const a=L.akaun.find(x=>x.id===r.user_id);if(a)m.set(a.id,{user_id:a.id,email:a.email,peranan:a.peranan,kod_unit:a.kod_unit,dibuat:r.dibuat})});return[...m.values()]},
+ async sahReset(u,k){const r=(L.reset||[]).find(x=>x.user_id===u&&x.kod===k.trim()&&x.status==='tunggu');if(!r)throw new Error('Kod tidak sepadan. Semak semula dengan pengguna.');r.status='sah';L.reset=L.reset.filter(x=>x.user_id!==u||x.status==='sah');Lsave()},
+ async tolakReset(u){L.reset=(L.reset||[]).filter(x=>x.user_id!==u||x.status==='sah');Lsave()},
  async buangAdmin(id){await Local.akaun();if(L.akaun.filter(a=>a.peranan==='negeri').length<=1)throw new Error('Tidak boleh buang: ini satu-satunya Admin Negeri. Tambah admin pengganti dahulu.');L.akaun=L.akaun.filter(a=>a.id!==id);Lsave()}
 };
 
@@ -654,6 +666,11 @@ const Remote={
  async akaun(){return ok(await sb.rpc('senarai_akaun'))},
  async tambahAdmin(e,k){ok(await sb.rpc('tambah_admin_negeri',{p_emel:e,p_kata:k}))},
  async setKata(id,k){ok(await sb.rpc('set_semula_kata',{p_id:id,p_kata:k}))},
+ async mohonReset(e,k){return ok(await sb.rpc('mohon_reset',{p_emel:e,p_kata:k}))},
+ async statusReset(id){return ok(await sb.rpc('status_reset',{p_id:id}))},
+ async senaraiReset(){return ok(await sb.rpc('senarai_reset'))},
+ async sahReset(u,k){ok(await sb.rpc('sah_reset',{p_user:u,p_kod:k}))},
+ async tolakReset(u){ok(await sb.rpc('tolak_reset',{p_user:u}))},
  async buangAdmin(id){ok(await sb.rpc('buang_admin_negeri',{p_id:id}))}
 };
 const API=DEMO?Local:Remote;
@@ -813,15 +830,38 @@ function showLogin(err){splashOff();bukaLogin();muatCuti().catch(()=>{}).then(he
  if(DEMO){$('lbox').innerHTML=`<h2>Log masuk</h2>
   <div class="seg" role="tablist"><button type="button" class="on" data-r="daerah">Daerah</button><button type="button" data-r="negeri">Negeri</button></div>
   <label id="dWrap">Pejabat daerah<select id="dSel">${UNITS0.filter(([k])=>k!=='NEGERI').map(([k,n])=>`<option value="${k}">${esc(n.replace('PEJABAT RELA DAERAH ','').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase()))}</option>`).join('')}</select></label>
-  <button class="pri go" id="dGo">Masuk</button><p class="err">${esc(err||'')}</p>
+  <button class="pri go" id="dGo">Masuk</button><button type="button" class="lupa-l" data-lupa>Lupa kata laluan?</button><p class="err">${esc(err||'')}</p>
   <label class="lnote">Demo: cuba hari lain<input type="date" id="dHari" min="2026-12-01" value="${ymd(today)}"></label>`;
   $('dHari').onchange=e=>{if(e.target.value>='2026-12-01')location.search='?hari='+e.target.value};
   let role='daerah';const last=sessionGet('demo_d');if(last)$('dSel').value=last;
   $('lbox').querySelector('.seg').onclick=e=>{const r=e.target.dataset.r;if(!r)return;role=r;$('lbox').querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.r===r));$('dWrap').classList.toggle('hide',r==='negeri')};
   $('dGo').onclick=async()=>{const k=role==='negeri'?'NEGERI':$('dSel').value;if(k!=='NEGERI')sessionSet('demo_d',k);ME=await API.login(k);masuk()};return}
- $('lbox').innerHTML=`<h2>Log masuk</h2><form id="lf"><label>Nama pengguna<input type="text" id="le" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="cth. sepang" required></label><label>Kata laluan<input type="password" id="lp" autocomplete="current-password" required></label><button class="pri go" type="submit">Masuk</button><p class="err" id="lerr">${esc(err||'')}</p></form>`;
+ $('lbox').innerHTML=`<h2>Log masuk</h2><form id="lf"><label>Nama pengguna<input type="text" id="le" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="cth. sepang" required></label><label>Kata laluan<input type="password" id="lp" autocomplete="current-password" required></label><button class="pri go" type="submit">Masuk</button><button type="button" class="lupa-l" data-lupa>Lupa kata laluan?</button><p class="err" id="lerr">${esc(err||'')}</p></form>`;
  $('lf').onsubmit=async e=>{e.preventDefault();$('lerr').textContent='';try{const v=$('le').value;try{localStorage.setItem('hbh2_user',v.trim())}catch(_){}ME=await API.login(keEmel(v),$('lp').value);masuk()}catch(x){$('lerr').textContent=/Invalid login/i.test(x.message)?'Nama pengguna atau kata laluan salah.':x.message}};
  try{const u=localStorage.getItem('hbh2_user');if(u){$('le').value=u;$('lp').focus()}}catch(_){}}
+/* ---------- LUPA KATA LALUAN ----------
+   Pengguna mengisi kata laluan baharu dan mendapat kod. Admin Negeri memasukkan kod itu untuk mengesahkan; barulah kata laluan bertukar.
+   Permohonan diingati dalam pelayar ini supaya popup boleh ditutup dan dibuka semula sementara menunggu. */
+const LUPA={baca(){try{const x=JSON.parse(localStorage.getItem('hbh2_lupa'));return x&&Date.now()-x.masa<864e5?x:null}catch(e){return null}},tulis(x){try{x?localStorage.setItem('hbh2_lupa',JSON.stringify(x)):localStorage.removeItem('hbh2_lupa')}catch(e){}}};
+const ralatRpc=x=>x&&(x.code==='PGRST202'||/could not find the function/i.test(x.message||''))?'Ciri ini belum diaktifkan dalam pangkalan data.':(x&&x.message)||'Ralat';
+let lupaT=null,lupaKini=null;
+function bukaLupa(){let D=$('lupa');if(!D){D=document.createElement('dialog');D.id='lupa';D.setAttribute('aria-labelledby','lpH');document.body.append(D);D.addEventListener('close',()=>{clearInterval(lupaT);lupaKini=null;D.innerHTML=''})}
+ const x=LUPA.baca();x?lupaTunggu(D,x):lupaBorang(D);if(!D.open)D.showModal()}
+const lupaKulit=(D,t,isi)=>{D.innerHTML=`<h2 id="lpH">${t}</h2><button type="button" class="lp-x" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>${isi}`;D.querySelector('.lp-x').onclick=()=>D.close()};
+function lupaBorang(D,mesej){clearInterval(lupaT);lupaKini=null;const u0=($('le')&&$('le').value.trim())||'';
+ lupaKulit(D,'Lupa kata laluan',`<form id="lpF"><label>Nama pengguna<input id="lpU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="cth. sepang" value="${esc(u0)}" required></label><label>Kata laluan baharu<input type="password" id="lp1" minlength="8" autocomplete="new-password" placeholder="Sekurang-kurangnya 8 aksara" required></label><label>Ulang kata laluan baharu<input type="password" id="lp2" autocomplete="new-password" required></label><p class="err" id="lpE" role="alert">${esc(mesej||'')}</p><button class="pri go" type="submit">Hantar kepada Admin Negeri</button></form>`);
+ (u0?$('lp1'):$('lpU')).focus();
+ $('lpF').onsubmit=async e=>{e.preventDefault();const E=$('lpE'),b=$('lpF').querySelector('.go');E.textContent='';if($('lp1').value!==$('lp2').value){E.textContent='Kata laluan tidak sama.';return}b.disabled=true;
+  try{const u=$('lpU').value.trim(),r=await API.mohonReset(keEmel(u),$('lp1').value),x={id:r.id,kod:r.kod,u,masa:Date.now()};LUPA.tulis(x);if(D.open)lupaTunggu(D,x)}catch(x){E.textContent=ralatRpc(x);b.disabled=false}}}
+function lupaTunggu(D,x){lupaKini=x.id;const mesej=`Saya (${x.u}) memohon tukar kata laluan Sistem HBH. Kod: ${x.kod}`;
+ lupaKulit(D,'Beri kod ini kepada Admin Negeri',`<b class="lp-kod" aria-label="Kod ${[...x.kod].join(' ')}">${x.kod}</b><p class="lp-s" role="status"><i></i>Menunggu pengesahan untuk ${esc(x.u)}</p><div class="lp-b"><button type="button" class="pri" id="lpW">Salin mesej</button><button type="button" id="lpB">Mohon semula</button></div>`);
+ $('lpW').onclick=async()=>{try{await navigator.clipboard.writeText(mesej);$('lpW').textContent='Disalin'}catch(e){toast('Tidak dapat menyalin. Taip kod itu sendiri.',1)}};
+ $('lpB').onclick=()=>{LUPA.tulis(null);lupaBorang(D)};
+ const semak=async()=>{let s;try{s=await API.statusReset(x.id)}catch(e){return}if(lupaKini!==x.id||s==='tunggu')return;clearInterval(lupaT);LUPA.tulis(null);if(s==='sah')lupaSiap(D,x);else lupaBorang(D,'Permohonan ditolak atau sudah luput. Sila mohon semula.')};
+ clearInterval(lupaT);lupaT=setInterval(semak,6000);semak()}
+function lupaSiap(D,x){lupaKini=null;lupaKulit(D,'Kata laluan sudah ditukar','<p>Log masuk dengan kata laluan baharu anda.</p><button type="button" class="pri go" id="lpG">Log masuk</button>');
+ $('lpG').onclick=()=>{D.close();if($('le')){$('le').value=x.u;$('lp').value='';$('lp').focus()}};$('lpG').focus()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lupa]'))bukaLupa()});
 function showPass(){bukaLogin();heroInfo();
  $('lbox').innerHTML=`<h2>Tetapkan kata laluan</h2><p class="sub">Kata laluan baharu, sekurang-kurangnya 8 aksara.</p><form id="pf"><label>Kata laluan baharu<input type="password" id="p1" minlength="8" autocomplete="new-password" required></label><label>Ulang kata laluan<input type="password" id="p2" autocomplete="new-password" required></label><button class="pri go" type="submit">Simpan dan teruskan</button><button type="button" id="pBatal" class="go">Batal dan log keluar</button><p class="err" id="perr"></p></form>`;
  $('pBatal').onclick=async()=>{try{await API.logout()}catch(_){}ME=null;location.hash='';showLogin()};
@@ -1525,6 +1565,11 @@ async function rSurat(){const el=$('v-surat'),ini=ymd(today).slice(0,7),depan=ge
 }
 
 /* ========== TETAPAN ========== */
+async function rMohon(){const el=$('akMohon');if(!el)return;let R;try{R=await API.senaraiReset()}catch(x){el.innerHTML='';return}
+ el.innerHTML=R.map(r=>{const d=new Date(r.dibuat);return`<form class="mhn" data-id="${esc(r.user_id)}"><div><b>${esc(keNama(r.email))}</b> lupa kata laluan<small>Dipohon ${dmy(ymd(d))}, ${pad(d.getHours())}:${pad(d.getMinutes())}. Minta kod daripada pengguna.</small></div><input inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="Kod" aria-label="Kod daripada pengguna" autocomplete="off" required><button class="ok" type="submit">Sahkan</button><button class="warn" type="button">Tolak</button></form>`}).join('');
+ el.querySelectorAll('.mhn').forEach(f=>{const id=f.dataset.id,n=f.querySelector('b').textContent,siap=()=>{rMohon();rAkaun();kiraNotif().catch(()=>{})};
+  f.onsubmit=async e=>{e.preventDefault();try{await API.sahReset(id,f.querySelector('input').value);pop('ok','Kata laluan ditukar',n);siap()}catch(x){toast(x.message,1);f.querySelector('input').select()}};
+  const t=f.querySelector('.warn');t.onclick=()=>confirm2(t,'Klik lagi: tolak',async()=>{try{await API.tolakReset(id);siap()}catch(x){toast(x.message,1)}})})}
 async function rAkaun(){const el=$('akList');if(!el)return;let rows;try{rows=await API.akaun()}catch(x){el.className='';el.innerHTML=`<p class="note bad small">Gagal memuatkan senarai akaun: ${esc(x.message)}</p>`;return}
  const nNeg=rows.filter(a=>a.peranan==='negeri').length;const saya=a=>DEMO?a.email==='harisan@rela.gov.my':a.id===ME.id;
  el.className='';el.innerHTML=`<div style="overflow-x:auto"><table class="rep"><thead><tr><th>Nama pengguna</th><th>Unit</th><th>Status</th><th style="text-align:right">Tindakan</th></tr></thead><tbody>${rows.map(a=>`<tr data-id="${esc(a.id)}"><td><b>${esc(keNama(a.email))}</b><br><span class="small muted">${esc(a.email)}</span>${saya(a)?' <span class="st dihantar">Anda</span>':''}</td><td>${a.peranan==='negeri'?'<span class="st disahkan">Admin Negeri</span>':esc(unitPendek(a.kod_unit))}</td><td class="small">${a.tukar_kata?'<span class="st draf">Belum tetapkan kata laluan</span>':'Aktif'}${a.log_masuk?`<br><span class="muted">Log masuk: ${dmy(ymd(new Date(a.log_masuk)))}</span>`:''}</td>
@@ -1587,7 +1632,7 @@ ${isNeg()?`<div class="card" data-g="peg"><h3 style="font-size:18px;margin-botto
  <div id="pdForm" class="card hide" style="margin-bottom:12px"></div><div class="plist" id="pdList"><div class="loading">Memuatkan…</div></div></div>
  <div class="card" data-g="urus" id="akCard"><h3 style="font-size:18px;margin-bottom:6px">Pengurusan akaun</h3>
  
- <div id="akList" class="loading">Memuatkan…</div>
+ <div id="akMohon"></div><div id="akList" class="loading">Memuatkan…</div>
  <h4 style="margin:18px 0 8px;">Tambah Admin Negeri</h4>
  <div class="bar"><input type="email" id="akE" placeholder="E-mel pegawai baharu (cth. nama@rela.gov.my)" style="width:300px" autocomplete="off"><input type="text" id="akK" placeholder="Kata laluan sementara (min 8 aksara)" style="width:260px" autocomplete="off"><button class="pri" id="akAdd">Tambah admin</button></div>
  <p class="small muted" style="margin:0">Nama pengguna ialah bahagian sebelum @ (cth. <b>ali</b>@rela.gov.my).</p></div>`:''}
@@ -1596,7 +1641,7 @@ ${isNeg()?`<div class="card" data-g="peg"><h3 style="font-size:18px;margin-botto
  lukisCuti();
  const tg=()=>{el.querySelectorAll('[data-g]').forEach(c=>c.classList.toggle('hide',c.dataset.g!==UI.tTab));el.querySelectorAll('.subtabs button').forEach(b=>b.classList.toggle('on',b.dataset.tt===UI.tTab));if(UI.tTab==='peg')rPegDaerah().catch(x=>toast('Ralat: '+x.message,1))};tg();
  el.querySelector('.subtabs').onclick=e=>{const b=e.target.closest('[data-tt]');if(!b)return;UI.tTab=b.dataset.tt;tg()};
- if(isNeg())rAkaun();
+ if(isNeg()){rAkaun();rMohon()}
  if(isNeg())$('akAdd').onclick=async()=>{const e=$('akE').value.trim(),k=$('akK').value;if(!e||!k){toast('Isi e-mel dan kata laluan sementara.',1);return}try{await API.tambahAdmin(e,k);$('akE').value='';$('akK').value='';pop('ok','Admin Negeri ditambah',e);rAkaun()}catch(x){toast(x.message,1)}};
  if(DEMO)$('tReset').onclick=e=>confirm2(e.target,'Klik lagi untuk sahkan',async()=>{L=demoSeed();Lsave();await API.logout();location.hash='';location.reload()});
  else $('tPass').onclick=async()=>{const p=$('tP1').value;if(p.length<8){toast('Minimum 8 aksara.',1);return}try{await API.setPass(p);$('tP1').value='';pop('ok','Kata laluan ditukar','')}catch(x){toast('Gagal: '+x.message,1)}}}
@@ -1609,7 +1654,8 @@ const nDibaca=()=>{try{return new Set(JSON.parse(localStorage.getItem(nKey())||'
 const nSimpan=set=>{try{localStorage.setItem(nKey(),JSON.stringify([...set].slice(-300)))}catch(e){}};
 async function kiraNotif(){if(!ME)return;const cur=ymd(today).slice(0,7),nx=geserB(cur,1),pv=geserB(cur,-1);const L_=[];const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate());
  const baru=d=>d&&(t0-new Date(d))/864e5<=10;
- if(isNeg()){const[jc,jn,lc,lp]=await Promise.all([API.jadualBulan(cur),API.jadualBulan(nx),API.laporanBulan(cur),API.laporanBulan(pv)]);
+ if(isNeg()){const[jc,jn,lc,lp,rk]=await Promise.all([API.jadualBulan(cur),API.jadualBulan(nx),API.laporanBulan(cur),API.laporanBulan(pv),API.senaraiReset().catch(()=>[])]);
+  rk.forEach(r=>L_.push({k:`rk-${r.user_id}-${r.dibuat}`,c:'tugas',ic:'K',t:`${keNama(r.email)} lupa kata laluan`,d:'Masukkan kod daripada pengguna untuk sahkan.',go:['tetapan',null,null,'urus']}));
   [...jn,...jc].filter(r=>r.status==='dihantar').forEach(r=>L_.push({k:`jh-${r.kod_unit}-${r.bulan}-${r.dihantar_pada}`,c:'tugas',ic:'J',t:`Jadual ${unitPendek(r.kod_unit)} menunggu pengesahan`,d:`${bln(r.bulan)} · dihantar ${r.dihantar_pada?dmy(ymd(new Date(r.dihantar_pada))):''}`,go:['jadual',r.kod_unit,r.bulan]}));
   [...lc,...lp].filter(r=>r.status==='dihantar').forEach(r=>L_.push({k:`lh-${r.kod_unit}-${r.minggu}-${r.dihantar_pada}`,c:'tugas',ic:'A',t:`Lampiran A ${unitPendek(r.kod_unit)} menunggu semakan`,d:`Minggu ${dmy(String(r.minggu).slice(0,10))}`,go:['laporan',r.kod_unit,r.bulan,String(r.minggu).slice(0,10)]}));
   const akhir=tarikhAkhir(nx);const hari=Math.round((akhir-t0)/864e5);
@@ -1634,7 +1680,7 @@ function lukisPanel(){const db=nDibaca();const el=$('notif');
  el.innerHTML=`<header><h3>Notifikasi</h3>${NOTIF.some(x=>!db.has(x.k))?'<button id="nAll">Tandakan semua dibaca</button>':''}</header><div class="nl">${NOTIF.length?NOTIF.map((x,i)=>`<button class="ni ${x.c} ${db.has(x.k)?'':'baru'}" data-i="${i}"><i>${esc(x.ic)}</i><span><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join(''):'<div class="nkosong">Tiada notifikasi baharu.</div>'}</div>`;
  const all=$('nAll');if(all)all.onclick=()=>{const s_=nDibaca();NOTIF.forEach(x=>s_.add(x.k));nSimpan(s_);lukisLoceng()};
  el.querySelectorAll('.ni').forEach(b=>b.onclick=()=>{const x=NOTIF[+b.dataset.i];const s_=nDibaca();s_.add(x.k);nSimpan(s_);el.classList.add('hide');lukisLoceng();
-  const[h,u,bl,mg]=x.go;if(h==='tetapan')UI.tTab='cuti';if(u&&isNeg()){UI.tunda=x.go;if(location.hash==='#pemantauan')rPantau();else location.hash='pemantauan';return}if(bl){if(h==='jadual')UI.bulanJ=UI.tundaJ=bl;else if(h==='laporan'){UI.bulanL=bl;UI.tundaL=mg?[bl,mg]:null}}if(location.hash==='#'+h)route();else location.hash=h})}
+  const[h,u,bl,mg]=x.go;if(h==='tetapan')UI.tTab=mg||'cuti';if(u&&isNeg()){UI.tunda=x.go;if(location.hash==='#pemantauan')rPantau();else location.hash='pemantauan';return}if(bl){if(h==='jadual')UI.bulanJ=UI.tundaJ=bl;else if(h==='laporan'){UI.bulanL=bl;UI.tundaL=mg?[bl,mg]:null}}if(location.hash==='#'+h)route();else location.hash=h})}
 $('bell').onclick=e=>{e.stopPropagation();const el=$('notif');if(el.classList.contains('hide')){el.classList.remove('hide');lukisPanel()}else el.classList.add('hide')};
 document.addEventListener('click',e=>{const el=$('notif');if(!el.classList.contains('hide')&&!el.contains(e.target)&&e.target!==$('bell'))el.classList.add('hide')});
 function mulaNotif(){clearInterval(nT);NOTIF=[];nLast=0;delete $('bell').dataset.awal;kiraNotif().catch(()=>{});nT=setInterval(()=>{if(ME)kiraNotif().catch(()=>{})},120000)}
