@@ -557,6 +557,33 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);background:ligh
 .g-ayun .stk-g{animation:s-ayun 1.8s ease-in-out infinite}.g-lompat .stk-g{animation:s-lompat 1.7s ease-in-out infinite}.g-naik .stk-g,.g-nafas .stk-g{animation:s-nafas 2.4s ease-in-out infinite}.g-tunduk .stk-g{animation:s-tunduk 2.3s ease-in-out infinite}.g-getar .stk-g{animation:s-getar 1.3s linear infinite}.g-cari .stk-g{animation:s-cari 2s ease-in-out infinite}.g-pandu .stk-g{animation:s-pandu .5s ease-in-out infinite}.g-lambai{animation:s-lambai .7s ease-in-out infinite}.g-kelip{animation:s-kelip 1s ease-in-out infinite}.g-wap{animation:s-wap 2.2s linear infinite}.g-hujan{animation:s-hujan 1s linear infinite}.g-pusing{animation:pusing 14s linear infinite}.g-lukis{stroke-dasharray:1;animation:s-lukis 1.7s linear infinite}
 @media print{#chat{display:none!important}}
 </style>
+<style media="screen">
+/* ================= TELEFON =================
+   Label dalam ruang yang lebarnya tetap (menu bawah, jalur hari, kepala jadual) dibahagi dengan --z, jadi saiznya kekal walaupun tulisan telefon dibesarkan.
+   Tulisan isi tetap membesar seperti yang pengguna mahu, dan kotaknya ikut membesar. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.md u{text-decoration:none}.md .hs{display:none}
+@media(max-width:760px){
+ .tabs a{font-size:calc(11px/var(--z,1));line-height:1.1}.tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+ .md .hp{display:none}.md .hs{display:inline}.md{padding:9px 0 9px;min-height:0;gap:3px;position:relative}.md span{font-size:calc(13.5px/var(--z,1))}.md b{font-size:calc(22px/var(--z,1));line-height:1.1}
+ .md em{font-size:0;line-height:0;width:7px;height:7px;min-height:7px;border-radius:50%;margin:3px 0 0;padding:0;background:none}.md em.ada{background:#8fd0ff}.md.cuti em{background:#ff8fc0}.md.pilih em.ada{background:#0077e6}.md.pilih.cuti em{background:#e0246e}
+ .md.kini span::after{content:none}.md.kini::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px #ffffffb5;pointer-events:none}.md.pilih.kini::before{box-shadow:none}
+ .hh-b{gap:.16em}.hh-b .w{flex:none;padding-right:.05em}.hh-m{gap:8px 14px}.hh-t{flex-wrap:wrap}.hh-t div{flex:1 1 130px}
+ .top{gap:8px}.jenama{min-width:0;flex:1}.jenama b{font-size:calc(14.5px*min(var(--z,1),1.1)/var(--z,1))}.jenama small{line-height:1.25;font-size:calc(12px*min(var(--z,1),1.1)/var(--z,1))}.who{flex:none}.who .bell,.who>button,#keluar{flex:none;width:40px;min-width:40px;padding:0}
+ .pks{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pk{min-width:0;align-items:center}.pk b{font-size:calc(34px/var(--z,1));flex:none}.pk span{min-width:0;max-width:none;font-size:calc(13px/var(--z,1))}
+ .pmt thead th{font-size:calc(13.5px/var(--z,1))}.pmt thead tr:first-child th:not([rowspan]){font-size:calc(13px/var(--z,1))}.pmt tbody th{font-size:calc(13px*min(var(--z,1),1.15)/var(--z,1));overflow-wrap:anywhere}
+ .rk-k{padding:12px 4px}.rk-k b{font-size:calc(36px/var(--z,1)*min(var(--z,1),1.15))}.rk-k span{display:block;font-size:calc(14px/var(--z,1))}.rk-w{grid-template-columns:minmax(0,1fr) auto auto}.rk-b{grid-template-columns:minmax(0,1.05fr) minmax(50px,1fr) auto}.rk-m>div{flex-wrap:wrap}
+ .dkb button,.dks small{font-size:calc(14px/var(--z,1))}.dks small{font-size:calc(13px/var(--z,1))}
+ .pl-atas{flex-wrap:nowrap;align-items:flex-start}.pl-t h2{font-size:calc(21px*min(var(--z,1),1.2)/var(--z,1));line-height:1.12;overflow-wrap:anywhere}.pl-n button,.lps-k,.up-x{font-size:calc(20px/var(--z,1))}
+ .kal u,.kal i{font-size:calc(13.5px/var(--z,1))}.tg span{font-size:calc(11.5px/var(--z,1))}
+ .jm-d{font-size:calc(14px/var(--z,1)*min(var(--z,1),1.12))}.jm-d em{font-size:calc(12px/var(--z,1)*min(var(--z,1),1.12))}.jm-l{width:auto;min-width:30px}.jm-h{align-items:flex-start}.jm-n{height:auto;white-space:nowrap}
+ .lk,.lk.kini,.lk.kini.diam,.lk.kini:hover:not(:disabled){font-size:calc(12.5px/var(--z,1)*min(var(--z,1),1.1));line-height:1.15;text-align:center}.lk i{flex:none}
+ .tkm thead th,.tkm thead small{font-size:calc(13.5px/var(--z,1))}.tkm td i,.tkm td small{font-size:calc(12px/var(--z,1))}
+ .st{white-space:normal;text-align:left}.ub strong,.ub small,.pg b,.pg small,.mb strong,.bk strong,.kmt strong,.dkb strong,.dkr strong,.prow b{overflow-wrap:anywhere}.pg>div{min-width:0}.tj{gap:6px 16px}
+ .ovbar.dok>b{min-width:0;overflow-wrap:anywhere}.ovbar{gap:8px}
+ html.tz .mb{grid-template-columns:minmax(0,1fr)}html.tz .mb .tg,html.tz .mb .mb-s{grid-row:auto;grid-column:1;text-align:left}html.tz .rk-b{grid-template-columns:minmax(0,1fr) auto}html.tz .rk-b i{grid-row:2;grid-column:1/-1}html.tz .ub{grid-template-columns:minmax(0,1fr) 20px}html.tz .ub .bil{grid-row:2;grid-column:1/-1}html.tz .lpt tr{grid-template-columns:1fr 1fr}html.tz .lpt tbody th{grid-column:1/2}html.tz .lpt td.pct{grid-area:1/2}html.tz .lpt td.cu,html.tz .lpt td.ku{grid-column:1/-1}
+}
+@media(max-width:350px){.ub{grid-template-columns:minmax(0,1fr) 20px}.ub .bil{grid-row:2;grid-column:1/-1}.pk{gap:7px;padding:8px 9px}}
+</style>
 </head>
 <body data-pal="pejabat">
 <div id="pentas" data-mod="penuh" data-pal="pejabat" class="noprint">
@@ -946,7 +973,13 @@ function warnaHari(p){if(p===palKini)return;palKini=p;document.body.dataset.pal=
 function morf(buat){const P=$('pentas'),uk=()=>{const c=getComputedStyle(P);return{height:P.offsetHeight+'px',minHeight:'0px',margin:c.margin,borderRadius:c.borderRadius}},a=uk();buat();const b=uk();
  if(tenang()||(a.height===b.height&&a.margin===b.margin))return;P.getAnimations().forEach(x=>x.cancel());P.animate([a,b],{duration:1000,easing:'cubic-bezier(.3,0,0,1)'})}
 let pKunci='';
-function pentas(mod,kunci,html){const P=$('pentas'),I=$('pIsi');morf(()=>{P.dataset.mod=mod;I.onclick=null;I.classList.toggle('tenang',kunci===pKunci);I.innerHTML=html});pKunci=kunci;detik()}
+/* saiz tulisan telefon (tetapan kebolehcapaian, termasuk dalam app): --z ialah gandaannya, supaya label dalam ruang tetap tidak bertindih */
+function ukurZ(){const p=document.createElement('div');p.style.cssText='position:absolute;visibility:hidden;font:100px/1 Arial;white-space:nowrap';p.textContent='A';document.body.append(p);const z=Math.max(1,Math.min(2.2,p.offsetHeight/100||1));p.remove();document.documentElement.style.setProperty('--z',z.toFixed(3));document.documentElement.classList.toggle('tz',z>1.08)}
+/* tajuk besar dikecilkan sehingga setiap perkataan muat */
+function muatTajuk(){const h=$('pIsi').querySelector('.hh-b,.jl h1');if(!h)return;h.style.fontSize='';const K=[...h.querySelectorAll('.w')],I=[...h.querySelectorAll('.w>i')];if(!I.length)return;const hero=h.classList.contains('hh-b'),ada=hero?h.clientWidth:Math.min(h.parentElement.clientWidth-parseFloat(getComputedStyle(h.parentElement).paddingLeft)*2,h.clientWidth);
+ for(let k=0;k<6;k++){const f=parseFloat(getComputedStyle(h).fontSize),z=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z'))||1,L=I.map(i=>i.offsetWidth),perlu=hero?L.reduce((a,b)=>a+b,0)+f*.34:Math.max(...L)+f*.1;if(!ada||perlu<=ada)break;h.style.fontSize=f/z*(h.style.fontSize||z===1?1:1)*Math.max(.5,ada/perlu*.985)+'px'}}
+ukurZ();addEventListener('resize',()=>{ukurZ();muatTajuk()});addEventListener('pageshow',()=>{ukurZ();muatTajuk()});if(document.fonts)document.fonts.ready.then(()=>muatTajuk());
+function pentas(mod,kunci,html){const P=$('pentas'),I=$('pIsi');morf(()=>{P.dataset.mod=mod;I.onclick=null;I.classList.toggle('tenang',kunci===pKunci);I.innerHTML=html;muatTajuk()});pKunci=kunci;detik()}
 const tajukPentas=(k,t,kanan)=>{const j=jenisHari(today),p=t.length>18;warnaHari(palHari(today));pentas('jalur',k,`<div class="jl ${p?'panjang':''}"><h1>${gulung(t)}</h1>${kanan??`<div class="jl-k"><b>${tglPanjang(today)}</b>${esc(j.nama)}</div>`}</div>`)};
 addEventListener('scroll',()=>{if(scrollY<innerHeight)$('pentas').style.setProperty('--s',tenang()?'0px':scrollY+'px')},{passive:true});
 /* penunjuk dok meluncur ke tab yang aktif */
@@ -966,7 +999,7 @@ function detik(){const d=sekarang(),h=d.getHours();jamBesar(d);document.querySel
  if(tundaHari&&!UP&&!sedangBuka&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){tundaHari=false;if(ME)muatCuti().catch(()=>{}).then(route);else if(!$('login').classList.contains('hide'))heroInfo()}}
 setInterval(detik,1000);
 const jalurMinggu=(ws,pilih,isi,tekan)=>[0,1,2,3,4,5,6].map(i=>{const d=addD(ws,i),t=ymd(d),j=jenisHari(d),e=tekan?'button':'div';
- return`<${e} class="md nk ${j.k==='minggu'?'rehat':j.k} ${t===ymd(today)?'kini':''} ${t===pilih?'pilih':''}" style="--i:${i};--d:350ms" ${tekan?`type="button" data-t="${t}" aria-pressed="${t===pilih}"`:''} title="${esc(j.k==='cuti'?'Cuti umum: '+j.nama:j.nama)}"><span>${HARI[d.getDay()]}</span><b>${d.getDate()}</b><em>${j.k==='cuti'?esc(j.nama):j.k==='minggu'?'Cuti':isi(d)}</em></${e}>`}).join('');
+ return`<${e} class="md nk ${j.k==='minggu'?'rehat':j.k} ${t===ymd(today)?'kini':''} ${t===pilih?'pilih':''}" style="--i:${i};--d:350ms" ${tekan?`type="button" data-t="${t}" aria-pressed="${t===pilih}"`:''} title="${esc(j.k==='cuti'?'Cuti umum: '+j.nama:j.nama)}"><span><u class="hp">${HARI[d.getDay()]}</u><u class="hs">${hari3(d)}</u></span><b>${d.getDate()}</b><em class="${j.k==='kerja'&&/BDR|rumah/i.test(isi(d))?'ada':''}">${j.k==='cuti'?esc(j.nama):j.k==='minggu'?'Cuti':isi(d)}</em></${e}>`}).join('');
 
 /* ---------- log masuk ---------- */
 /* sebelum log masuk, senarai cuti dalam pangkalan data mungkin tidak boleh dibaca; guna senarai rasmi */
